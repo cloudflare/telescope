@@ -1,0 +1,16 @@
+# Build from the unpacked CBT web release archive.
+FROM node:24-bookworm-slim
+WORKDIR /app
+ENV NODE_ENV=production HOST=127.0.0.1 PORT=5173
+COPY package.json package-lock.json ./
+RUN --mount=type=secret,id=cbt-design-system,target=/tmp/cbt-design-system.tgz \
+    --mount=type=secret,id=cbt-waterfall,target=/tmp/cbt-waterfall.tgz \
+    set -e; \
+    for candidate in /tmp/cbt-design-system.tgz /tmp/cbt-waterfall.tgz; do \
+      if [ -f "$candidate" ]; then npm cache add "$candidate"; fi; \
+    done; \
+    npm ci --omit=dev --ignore-scripts --no-audit --no-fund --prefer-offline; \
+    rm -rf /root/.npm
+COPY --chown=node:node build/ ./build/
+USER node
+CMD ["node", "build/index.js"]

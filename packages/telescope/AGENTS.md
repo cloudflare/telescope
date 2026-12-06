@@ -2,7 +2,7 @@
 
 ## Repository Overview
 
-`@cloudflare/telescope` is a TypeScript browser performance testing library and CLI built on Playwright. It launches real browsers (Chrome, Chrome Beta, Canary, Firefox, Safari, Edge), collects HAR files, Web Vitals, and performance metrics, and produces HTML reports.
+`@corridora/crossbrowsertest.agent` is a TypeScript browser performance testing library and CLI built on Playwright. It launches real browsers (Chrome, Chrome Beta, Canary, Firefox, Safari, Edge), collects HAR files, Web Vitals, and performance metrics, and produces HTML reports.
 
 Key subdirectories (relative to `packages/telescope/`):
 
@@ -297,7 +297,7 @@ Package versions for Playwright packages must match, or Playwright may install t
 
 ## Architecture Notes
 
-- **`../telescope-web/`** is a fully independent project — do not touch its files when working on the core library. It has its own `package.json` and is excluded from this package's tooling configs.
+- **`../web/`** is a fully independent project — do not touch its files when working on the core library. It has its own `package.json` and is excluded from this package's tooling configs.
 - Commands can be run from this directory directly or from the repo root with `npm run <script> -w packages/telescope`.
 - **Processors** (`processors/generate.ts`) are compiled with the main build but run as a standalone script: `node dist/processors/generate.js <results-dir>`. Guarded with `if (process.argv[1] === __filename)`.
 - **Runtime path resolution**: `testRunner.ts` detects whether it is running from compiled `dist/` or source via `isCompiledDist = currentDir.includes('/dist/')` — preserve this logic when modifying path-dependent code.

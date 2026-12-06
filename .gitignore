@@ -8,3 +8,11 @@ dist/
 *.org
 coverage/
 .opencode/
+
+# Local source installs and release output
+*.tgz
+.env
+.env.*
+!.env.example
+.svelte-kit/
+build/

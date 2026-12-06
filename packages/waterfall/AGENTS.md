@@ -1,4 +1,4 @@
-# AGENTS.md — `@cloudflare/waterfall`
+# AGENTS.md — `@corridora/waterfall`
 
 Guidance for AI coding agents working in this package.
 
@@ -6,7 +6,7 @@ Guidance for AI coding agents working in this package.
 
 ## What this package is
 
-`@cloudflare/waterfall` is a standalone, framework-free **web component** that
+`@corridora/waterfall` is a standalone, framework-free **web component** that
 renders an HTTP Archive (HAR) waterfall chart.
 
 It lives at `/waterfall/` in the Telescope monorepo.
@@ -109,7 +109,7 @@ The source lives at `src/waterfall.css` and is the canonical stylesheet. The
 build pipeline:
 
 - `src/index.ts` imports `./waterfall.css`, so bundler consumers automatically
-  receive the styles (and `import '@cloudflare/waterfall/waterfall.css'` is the
+  receive the styles (and `import '@corridora/waterfall/waterfall.css'` is the
   package-export equivalent).
 - The Vite library-mode build (`vite.lib.config.ts`) emits a copy at
   `dist/waterfall.css` for drop-in consumers.

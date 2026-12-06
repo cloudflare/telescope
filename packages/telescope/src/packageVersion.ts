@@ -17,7 +17,7 @@ export function getPackageVersion(): string {
         name?: string;
         version?: string;
       };
-      if (packageJson.name === '@cloudflare/telescope' && packageJson.version) {
+      if (packageJson.name === '@corridora/crossbrowsertest.agent' && packageJson.version) {
         return packageJson.version;
       }
     } catch {
@@ -27,7 +27,7 @@ export function getPackageVersion(): string {
     const parent = path.dirname(directory);
     if (parent === directory) {
       throw new Error(
-        'Unable to locate @cloudflare/telescope package.json to read version',
+        'Unable to locate @corridora/crossbrowsertest.agent package.json to read version',
       );
     }
     directory = parent;

@@ -1,11 +1,19 @@
 {
-  "name": "@cloudflare/telescope",
+  "name": "@corridora/crossbrowsertest.agent",
   "version": "1.2.1",
   "description": "Cross-browser performance testing agent and library, built on Playwright. Collects HAR, Web Vitals, screenshots, filmstrip, and video.",
   "main": "dist/src/index.js",
   "types": "dist/src/index.d.ts",
   "type": "module",
   "exports": {
+    "./defaults": {
+      "types": "./dist/src/defaultOptions.d.ts",
+      "import": "./dist/src/defaultOptions.js"
+    },
+    "./contracts": {
+      "types": "./dist/src/contracts.d.ts",
+      "import": "./dist/src/contracts.js"
+    },
     ".": {
       "import": {
         "types": "./dist/src/index.d.ts",
@@ -17,7 +25,10 @@
   "files": [
     "dist",
     "img",
-    "support"
+    "support",
+    "LICENSE-APACHE",
+    "LICENSE",
+    "NOTICE"
   ],
   "bin": {
     "telescope": "dist/src/cli.js"
@@ -52,15 +63,6 @@
   ],
   "author": "Cloudflare Inc.",
   "license": "Apache-2.0",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/cloudflare/telescope.git",
-    "directory": "packages/telescope"
-  },
-  "homepage": "https://github.com/cloudflare/telescope#readme",
-  "bugs": {
-    "url": "https://github.com/cloudflare/telescope/issues"
-  },
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -85,15 +87,18 @@
   },
   "dependencies": {
     "@sitespeed.io/throttle": "^5.0.0",
-    "adm-zip": "^0.6.0",
+    "adm-zip": "^0.6.1",
     "commander": "^10.0.0",
     "css-tree": "^3.2.1",
     "ejs": "^6.0.1",
+    "fflate": "^0.8.2",
     "ffmpeg": "^0.0.4",
+    "lighthouse": "13.6.0",
     "playwright": "^1.61.1",
     "playwright-webkit": "^1.61.1",
+    "puppeteer-core": "25.19.0",
     "web-features": "^3.34.2",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "engines": {
     "node": ">=24"

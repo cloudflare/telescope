@@ -1,5 +1,5 @@
 {
-  "name": "@cloudflare/waterfall",
+  "name": "@corridora/waterfall",
   "version": "0.1.1",
   "description": "HAR waterfall chart as a framework-free web component",
   "type": "module",
@@ -19,17 +19,11 @@
     "waterfall": "./dist/cli.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "LICENSE-APACHE",
+    "LICENSE",
+    "NOTICE"
   ],
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/cloudflare/telescope.git",
-    "directory": "packages/waterfall"
-  },
-  "homepage": "https://github.com/cloudflare/telescope/tree/main/packages/waterfall",
-  "bugs": {
-    "url": "https://github.com/cloudflare/telescope/issues"
-  },
   "publishConfig": {
     "access": "public",
     "provenance": true

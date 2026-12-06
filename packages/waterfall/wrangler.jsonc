@@ -1,8 +1,0 @@
-{
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "cbt-waterfall-demo",
-  "compatibility_date": "2026-07-10",
-  "assets": {
-    "directory": "./dist-demo",
-  },
-}

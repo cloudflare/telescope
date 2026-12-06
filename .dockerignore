@@ -1,0 +1,41 @@
+# The Telescope image builds from the monorepo root. Keep these exceptions
+# aligned with its Dockerfile so local workspace files stay out of the context.
+**
+!LICENSE
+!package.json
+!package-lock.json
+!packages/telescope/package.json
+!packages/telescope-web/package.json
+!packages/waterfall/package.json
+!packages/telescope/tsconfig.json
+!packages/telescope/src
+!packages/telescope/processors
+!packages/telescope/support
+!packages/telescope/img
+!packages/telescope/docker/standalone.mjs
+!packages/telescope/docker/fixtures/target.mjs
+
+# Also exclude local files saved inside an allowed source or asset directory.
+**/.git
+**/node_modules
+**/dist
+**/coverage
+**/__tests__
+**/tests
+**/results
+**/tmp
+**/recordings
+**/.telescope
+**/agent-spool
+**/telescope-agent-spool
+**/.env
+**/.env.*
+**/.dev.vars
+**/.dev.vars.*
+**/.npmrc
+**/*.token
+**/*.pem
+**/*.key
+**/*.tgz
+**/*.tsbuildinfo
+**/.DS_Store

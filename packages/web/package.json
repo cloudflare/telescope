@@ -1,0 +1,53 @@
+{
+  "name": "@corridora/crossbrowsertest.web",
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Cross Browser Test web application",
+  "scripts": {
+    "dev": "vite dev --host 127.0.0.1 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 5173",
+    "start": "node build/index.js",
+    "test:account:routes": "node __tests__/account-http.integration.mjs",
+    "test:history:routes": "node --test __tests__/browser-history-http.integration.mjs",
+    "test:run-location:routes": "node --test __tests__/run-location-http.integration.mjs",
+    "prepack": "npm run build",
+    "test": "node --test __tests__/*.test.mjs && vitest run __tests__/*.test.ts",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "pack:run-location": "node scripts/pack-run-location.mjs"
+  },
+  "dependencies": {
+    "@corridora/design-system": "0.1.0",
+    "@corridora/waterfall": "0.1.1",
+    "sanitize-html": "2.18.1"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-node": "5.5.7",
+    "@sveltejs/kit": "2.70.3",
+    "@sveltejs/vite-plugin-svelte": "7.3.1",
+    "@types/node": "26.6.5",
+    "playwright": "^1.61.1",
+    "svelte": "5.57.3",
+    "svelte-check": "4.7.7",
+    "typescript": "6.0.3",
+    "vite": "8.3.5",
+    "vitest": "^4.1.8"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "files": [
+    "build",
+    "bin",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "bin": {
+    "cbt-web": "bin/cbt-web.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "Apache-2.0"
+}

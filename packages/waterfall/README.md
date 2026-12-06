@@ -24,7 +24,7 @@ JS bundle required.
 
 ```js
 // build script (Node.js)
-import { renderToHTML } from '@cloudflare/waterfall';
+import { renderToHTML } from '@corridora/waterfall';
 import har from './pageload.har' assert { type: 'json' };
 
 const html = renderToHTML(har);
@@ -70,8 +70,8 @@ Changing the `src` attribute or reassigning `.har` triggers a full re-render.
 ### For bundler consumers (Vite, webpack, esbuild, …)
 
 ```js
-import '@cloudflare/waterfall/waterfall.css';
-import { WaterfallChart, renderToHTML } from '@cloudflare/waterfall';
+import '@corridora/waterfall/waterfall.css';
+import { WaterfallChart, renderToHTML } from '@corridora/waterfall';
 ```
 
 Importing the package side-effect-registers the `<waterfall-chart>` custom
@@ -84,14 +84,14 @@ The package ships a small CLI that turns a HAR file into a standalone HTML
 report. The simplest invocation derives the output filename from the input:
 
 ```bash
-npx @cloudflare/waterfall pageload.har
+npx @corridora/waterfall pageload.har
 # → pageload.html (+ waterfall/waterfall.css, waterfall/waterfall.js)
 ```
 
 You can also pass the output path explicitly:
 
 ```bash
-npx @cloudflare/waterfall pageload.har report.html
+npx @corridora/waterfall pageload.har report.html
 ```
 
 The CLI writes three things alongside the output HTML:
@@ -135,19 +135,19 @@ the chart is fully self-contained.
 
 ```bash
 # Default: pre-rendered, interactive
-npx @cloudflare/waterfall pageload.har
+npx @corridora/waterfall pageload.har
 
 # Static-only (no JS, no interactivity, smallest footprint)
-npx @cloudflare/waterfall --no-js pageload.har
+npx @corridora/waterfall --no-js pageload.har
 
 # Fetch-at-runtime: HAR is a separate file
-npx @cloudflare/waterfall --attr pageload.har
+npx @corridora/waterfall --attr pageload.har
 
 # Emit just the <waterfall-chart> snippet to stdout
-npx @cloudflare/waterfall pageload.har -- > snippet.html
+npx @corridora/waterfall pageload.har -- > snippet.html
 
 # Same, with --attr — emits `<waterfall-chart src="pageload.har">`
-npx @cloudflare/waterfall --attr pageload.har -- > snippet.html
+npx @corridora/waterfall --attr pageload.har -- > snippet.html
 ```
 
 When the output is `--` (stdout), the CLI does **not** copy `waterfall.css`,
@@ -166,8 +166,11 @@ When the JS bundle is loaded the element gains:
 - **Timeline scrubber** — hover over the waterfall to see a vertical line
   labelled with the time in ms. The scrubber snaps to event lines (DCL, Load,
   LCP) and displays the full label (name + value) when within 8 px.
-- **Detail panel** — click any row to open a panel with timings, headers, and
-  general request/response info. Click again or use the × button to close.
+- **Resource details** — use the chevron beside a URL to expand/collapse
+  timings, headers, and general request/response info directly beneath its row.
+  The drawer icon opens the same details in a right-side drawer. Close the drawer
+  with ×, Escape, or a click outside it; focus returns to its button. Both controls
+  support keyboard activation. Clicking the resource row also toggles inline details.
 
 ## Theming
 
@@ -218,9 +221,9 @@ npm test              # run Vitest + Playwright tests
 
 | File(s)                            | Audience                                                               |
 | ---------------------------------- | ---------------------------------------------------------------------- |
-| `index.js`, `*.js`, `*.d.ts`       | Bundler consumers (`import { … } from '@cloudflare/waterfall'`)        |
+| `index.js`, `*.js`, `*.d.ts`       | Bundler consumers (`import { … } from '@corridora/waterfall'`)        |
 | `waterfall.js`, `waterfall.js.map` | Drop-in consumers (`<script type="module" src="…/waterfall.js">`)      |
-| `waterfall.css`                    | Both — link directly or `import '@cloudflare/waterfall/waterfall.css'` |
+| `waterfall.css`                    | Both — link directly or `import '@corridora/waterfall/waterfall.css'` |
 
 ### Demo pages
 
@@ -246,7 +249,7 @@ npm run build:demo    # generate demo HTML pages statically
 Each demo page also wires up a shared theme toggle (`public/theme.js`) that
 persists a `light` / `dark` preference to `localStorage` and sets
 `data-theme` on `<html>` to override the OS colour scheme. This toggle is
-demo-only chrome — it is not part of the `@cloudflare/waterfall` public API.
+demo-only chrome — it is not part of the `@corridora/waterfall` public API.
 
 After changing `src/render.ts`, `src/config.ts`, or the demo HAR data, run
 `npm run build && npm run gen-demo` to keep the pre-rendered HTML in
@@ -277,3 +280,5 @@ ephemeral server via `createFixtureServer()`.
 One test file — `toggle.test.ts` — _does_ use the demo pages, because it
 specifically tests the demo's theme-toggle widget (`public/theme.js`). Every
 other browser test uses the fixtures.
+
+# waterfall

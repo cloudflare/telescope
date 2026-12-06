@@ -6,6 +6,7 @@ import type { DefaultOptions } from './types.js';
  * Single source of truth prevents defaults from drifting between interfaces.
  */
 export const DEFAULT_OPTIONS: DefaultOptions = {
+  resultsDir: './results',
   // Run Baseline compatibility analysis
   baseline: false,
   // Browser engine to use for testing
@@ -48,7 +49,7 @@ export const DEFAULT_OPTIONS: DefaultOptions = {
 
 /**
  * Default viewport values to be provided to browsers
- * if width and height are not set by the user 
+ * if width and height are not set by the user
  */
 export const DEFAULT_BROWSER_WIDTH = 1366;
 export const DEFAULT_BROWSER_HEIGHT = 768;

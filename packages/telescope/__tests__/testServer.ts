@@ -136,4 +136,3 @@ export async function listenServer(srv: Server): Promise<string> {
 export async function shutdownServer(srv: Server): Promise<void> {
   await new Promise<void>(resolve => srv.close(() => resolve()));
 }
-

@@ -1,4 +1,4 @@
-# @cloudflare/telescope
+# @corridora/crossbrowsertest.agent
 
 ## 1.2.1
 
@@ -27,7 +27,7 @@
 
 ### Minor Changes
 
-- [#255](https://github.com/cloudflare/telescope/pull/255) [`80866c1`](https://github.com/cloudflare/telescope/commit/80866c117cff3bd285bf282fbb41dbe3a6d1240f) Initial public release of @cloudflare/telescope.
+- [#255](https://github.com/cloudflare/telescope/pull/255) [`80866c1`](https://github.com/cloudflare/telescope/commit/80866c117cff3bd285bf282fbb41dbe3a6d1240f) Initial public release of @corridora/crossbrowsertest.agent.
   - Cross-browser performance testing CLI built on Playwright
   - Programmatic API via `Telescope` class and `launchTest()`
   - HAR, Web Vitals, screenshots, filmstrip, and video collection

@@ -1,8 +1,21 @@
 # Telescope — Agent Guide
 
+These instructions apply throughout this repository. Read the relevant package README and nested `AGENTS.md` before changing a package.
+
+## Complete and commit each task
+
+- Create a Git commit after completing each task, unless the user instructs otherwise.
+- Run the appropriate checks before committing and report any known validation failures accurately.
+- Commit the task's changes while preserving unrelated user work and honoring repository ignore rules. Inspect `git status` first and stage only paths or hunks belonging to the task.
+- Use a concise commit message describing the resulting change.
+- Include the commit's short hash and the validation performed in the final response.
+- If the task produces no file changes, do not create an empty commit.
+- When a task spans multiple repositories, commit the task's changes separately in each affected repository.
+- For documentation-only changes, verify links and command names against source and run `git diff --check`; application test suites are unnecessary.
+
 ## Repository Overview
 
-`@cloudflare/telescope` is a TypeScript browser performance testing library and CLI built on Playwright. It launches real browsers (Chrome, Chrome Beta, Canary, Firefox, Safari, Edge), collects HAR files, Web Vitals, and performance metrics, and produces HTML reports.
+`@corridora/crossbrowsertest.agent` is a TypeScript browser performance testing library and CLI built on Playwright. It launches real browsers (Chrome, Chrome Beta, Canary, Firefox, Safari, Edge), collects HAR files, Web Vitals, and performance metrics, and produces HTML reports.
 
 Key subdirectories:
 
@@ -12,13 +25,14 @@ Key subdirectories:
   - `tests/` — Static test fixtures (HTML, CSS, images) used by integration tests
   - `support/` — Browser support files (e.g., Firefox default `user.js` preferences)
   - `processors/` — Standalone post-processing report generator (included in main tsconfig)
-- `packages/telescope-web/` — Separate Astro + Cloudflare Workers web app (fully excluded from root tooling)
+- `packages/web/` — SvelteKit Node web app with its own tooling, shared design-system components, and CBT contracts
+- `packages/waterfall/` — Framework-free HAR waterfall web component, static renderer, and CLI; read `packages/waterfall/AGENTS.md` for rendering and demo guidance
 
 ---
 
 ## Monorepo Structure
 
-This is an npm workspaces monorepo. `node_modules` is installed at the repo root and shared across all packages. Install dependencies from the root:
+This is an npm workspaces monorepo requiring Node.js 24 or newer. `node_modules` is installed at the repo root and shared across all packages. Install dependencies from the root:
 
 ```bash
 npm install
@@ -34,21 +48,24 @@ Commands can be run from the repo root (targeting a specific workspace) or from 
 # All packages
 npm run build --workspaces
 npm run test --workspaces
-npm run lint --workspaces
-
-# Telescope package (shortcuts)
-npm run test:telescope           # build + vitest run
-npm run test:telescope:ci        # CI mode (Firefox only)
-npm run coverage:telescope       # vitest run --coverage
 
 # Specific package (explicit workspace flag)
 npm run build -w packages/telescope
 npm run test -w packages/telescope
 npm run lint -w packages/telescope
+npm run test:ci -w packages/telescope
+npm run coverage -w packages/telescope
 
-npm run build -w packages/telescope-web
-npm run test -w packages/telescope-web
+npm run build -w packages/web
+npm run test -w packages/web
+
+npm run build -w packages/waterfall
+npm run test -w packages/waterfall
+npm run typecheck -w packages/waterfall
+npm run format:check -w packages/waterfall
 ```
+
+Choose checks for the affected packages. Only the core package currently declares a `lint` script; the root `npm run lint` delegates to every workspace and fails where that script is missing.
 
 ### Run the CLI from repo root
 
@@ -59,7 +76,7 @@ npx . -u https://example.com
 
 The root `package.json` `bin` field points to `packages/telescope/dist/src/cli.js`. Build the telescope package first — `npx .` requires compiled output.
 
-See `packages/telescope/AGENTS.md` and `packages/telescope-web/AGENTS.md` for the full list of per-package commands.
+See each package's `AGENTS.md` and current `package.json` for its commands. Add a changeset for changes that require a published package version bump; follow `.changeset/README.md`. Guidance-only changes do not require a changeset.
 
 ---
 
@@ -296,7 +313,7 @@ Package versions for Playwright packages must match, or Playwright may install t
 
 ## Architecture Notes
 
-- **`packages/telescope-web/`** is a fully independent project — do not touch its files when working on the core library. It has its own `package.json` and is excluded from `packages/telescope/` tooling configs.
+- **`packages/web/`** has its own tooling configuration, but imports core defaults and contracts. Keep package changes focused; when shared contracts change, update and validate affected producers and consumers together.
 - Core library commands can be run from the repo root (`npm run build -w packages/telescope`) or from within `packages/telescope/` directly.
 - **Processors** (`processors/generate.ts`) are compiled with the main build but run as a standalone script: `node dist/processors/generate.js <results-dir>`. Guarded with `if (process.argv[1] === __filename)`.
 - **Runtime path resolution**: `testRunner.ts` detects whether it is running from compiled `dist/` or source via `isCompiledDist = currentDir.includes('/dist/')` — preserve this logic when modifying path-dependent code.

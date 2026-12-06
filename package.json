@@ -1,39 +1,43 @@
 {
-    "name": "@cloudflare/telescope-all",
-    "version": "1.0.0",
-    "private": true,
-    "description": "Telescope - browser performance testing agent and web UI",
-    "type": "module",
-    "workspaces": [
-        "packages/*"
-    ],
-    "scripts": {
-        "build": "npm run build --workspaces",
-        "test": "npm run test --workspaces",
-        "lint": "npm run lint --workspaces",
-        "lint:fix": "npm run lint:fix --workspaces",
-        "prettier": "npm run prettier --workspaces",
-        "changeset": "changeset",
-        "version-packages": "changeset version && npm install --package-lock-only",
-        "release": "changeset publish"
-    },
-    "bin": {
-        "telescope": "packages/telescope/dist/src/cli.js"
-    },
-    "keywords": [
-        "performance",
-        "testing",
-        "browser",
-        "playwright",
-        "web-vitals"
-    ],
-    "author": "Cloudflare",
-    "license": "Apache-2.0",
-    "engines": {
-        "node": ">=24"
-    },
-    "devDependencies": {
-        "@changesets/changelog-github": "^0.6.0",
-        "@changesets/cli": "^2.27.0"
-    }
+  "name": "@corridora/crossbrowsertest",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cross Browser Test packages",
+  "type": "module",
+  "workspaces": [
+    "packages/telescope",
+    "packages/waterfall",
+    "packages/web"
+  ],
+  "scripts": {
+    "build": "npm run build -w packages/waterfall && npm run build -w packages/telescope && npm run build -w packages/web",
+    "test": "npm test -w packages/waterfall && npm test -w packages/telescope && npm test -w packages/web",
+    "lint": "npm run lint -w packages/telescope",
+    "lint:fix": "npm run lint:fix --workspaces",
+    "prettier": "npm run prettier --workspaces",
+    "changeset": "changeset",
+    "version-packages": "changeset version && npm install --package-lock-only",
+    "release": "changeset publish",
+    "build:web": "npm run build -w packages/waterfall && npm run build -w packages/web",
+    "pack:preview": "npm run build && npm pack -w packages/waterfall -w packages/telescope -w packages/web --ignore-scripts"
+  },
+  "bin": {
+    "telescope": "packages/telescope/dist/src/cli.js"
+  },
+  "keywords": [
+    "performance",
+    "testing",
+    "browser",
+    "playwright",
+    "web-vitals"
+  ],
+  "author": "Cloudflare",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@changesets/changelog-github": "^0.6.0",
+    "@changesets/cli": "^2.27.0"
+  }
 }

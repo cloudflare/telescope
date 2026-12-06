@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <title>Cross Browser Test</title>
+  <rect width="32" height="32" rx="6" fill="#ffd63f"/>
+  <g transform="translate(4 4)">
+  <g stroke="#14273f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 6V4.5A2.5 2.5 0 0 1 9.5 2h10A2.5 2.5 0 0 1 22 4.5v10a2.5 2.5 0 0 1-2 2.45"/>
+    <rect x="2" y="6" width="17" height="16" rx="2.5"/>
+    <path d="M2 11h17M7 16l2.5 2.5L14 14"/>
+  </g>
+  <circle cx="5.5" cy="8.5" r=".7" fill="#14273f"/>
+  <circle cx="8" cy="8.5" r=".7" fill="#14273f"/>
+  </g>
+</svg>

@@ -45,7 +45,11 @@ export function normalizeCLIConfig(options: CLIOptions): LaunchOptions {
   }
   const config: LaunchOptions = {
     url: options.url,
+    resultsDir: options.resultsDir ?? DEFAULT_OPTIONS.resultsDir,
+    script: options.script,
+    scriptTimeout: options.scriptTimeout,
     baseline: options.baseline ?? DEFAULT_OPTIONS.baseline,
+    lighthouse: options.lighthouse,
     browser: options.browser as BrowserName | undefined,
     width: options.width,
     height: options.height,
@@ -148,8 +152,8 @@ export function normalizeCLIConfig(options: CLIOptions): LaunchOptions {
   // Handle device emulation
   // the 'device' in options is the name of the device to emulate provided by the user
   if (options.device) {
-    const playwrightDevice =
-      devices[options.device as keyof typeof devices];
+    config.deviceName = options.device;
+    const playwrightDevice = devices[options.device as keyof typeof devices];
     if (!playwrightDevice) {
       throw new Error(
         `Device "${options.device}" not found in Playwright device list`,

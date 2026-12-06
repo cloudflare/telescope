@@ -244,7 +244,7 @@ function renderRow(
   const data = rowDataAttrs(entry);
   const queueingAttr =
     data['blocked-queueing'] !== undefined
-      ? html` data-blocked-queueing="${data['blocked-queueing']}"`
+      ? html`    data-blocked-queueing="${data['blocked-queueing']}"`
       : '';
   const transferAttr =
     data['transfer-size'] !== undefined
@@ -258,8 +258,10 @@ function renderRow(
     data-index="${index}"
     data-started="${data.started!}"
     data-time="${data.time!}"
+    data-request-headers="${JSON.stringify(entry.request.headers ?? [])}"
+    data-response-headers="${JSON.stringify(entry.response.headers ?? [])}"
     data-blocked="${data.blocked!}"
-    ${queueingAttr}
+${queueingAttr}
     data-dns="${data.dns!}"
     data-connect="${data.connect!}"
     data-ssl="${data.ssl!}"

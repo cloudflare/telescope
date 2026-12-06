@@ -1,3 +1,5 @@
+# The supported image uses the repository-root context and /.dockerignore.
+# These exclusions also protect accidental package-directory contexts.
 # Dependencies
 node_modules/
 
@@ -6,6 +8,9 @@ results/
 coverage/
 recordings/
 tmp/
+**/.telescope
+**/agent-spool
+**/telescope-agent-spool
 
 # Build output
 dist/
@@ -23,3 +28,13 @@ tests/
 # Documentation
 *.md
 *.org
+
+# Credentials and local configuration
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+.npmrc
+**/*.token
+*.pem
+*.key

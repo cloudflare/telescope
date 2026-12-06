@@ -23,15 +23,7 @@ export type Cookie = Parameters<BrowserContext['addCookies']>[0][number];
  * Available connection types for network throttling
  */
 export type ConnectionType =
-  | '3g'
-  | '3gfast'
-  | '3gslow'
-  | '2g'
-  | 'cable'
-  | 'dsl'
-  | '4g'
-  | 'fios'
-  | false;
+  '3g' | '3gfast' | '3gslow' | '2g' | 'cable' | 'dsl' | '4g' | 'fios' | false;
 
 /**
  * Network profile configuration for throttling
@@ -75,11 +67,7 @@ export type PlaywrightEngine = 'chromium' | 'webkit' | 'firefox';
  * Browser channel for Chromium-based browsers
  */
 export type BrowserChannel =
-  | 'chrome'
-  | 'chrome-beta'
-  | 'chrome-canary'
-  | 'chromium'
-  | 'msedge';
+  'chrome' | 'chrome-beta' | 'chrome-canary' | 'chromium' | 'msedge';
 
 /**
  * Base browser configuration
@@ -119,9 +107,7 @@ export interface WebKitBrowserConfig extends BaseBrowserConfig {
  * Union of all browser configurations
  */
 export type BrowserConfigEntry =
-  | ChromiumBrowserConfig
-  | FirefoxBrowserConfig
-  | WebKitBrowserConfig;
+  ChromiumBrowserConfig | FirefoxBrowserConfig | WebKitBrowserConfig;
 
 /**
  * Full browser configuration with all runtime options
@@ -171,7 +157,30 @@ export type SimplifiedBrowserConfigOptions = Omit<
  */
 export interface LaunchOptions {
   url: string;
+  /** Server-generated execution identity; never a capture-directory identity. */
+  managedContext?: { testId: string; run: number };
+  parameters?: Record<string, TelescopeParameter>;
+  customMetrics?: TelescopeCustomMetric[];
+  /** Persistent output root, resolved against the caller's working directory. */
+  resultsDir?: string;
+  /** Override the environment-derived browser display setting. */
+  headless?: boolean;
+  /** Service-enforced target/resource host policy; not a public CLI override. */
+  allowedHosts?: string[];
+  /** Cancels browser execution while preserving available output. */
+  signal?: AbortSignal;
+  /** Receives lifecycle updates; never serialized into captured configuration. */
+  onProgress?: (progress: RunProgress) => void;
+  /** Trusted local ESM module path or in-process script definition. */
+  script?: string | TestScript;
+  /** Bounded navigation and browser interactions executed as a measured journey. */
+  scriptSteps?: DeclarativeScriptStep[];
+  /** Replays the view in the same browser context with its cache and session. */
+  repeatView?: boolean;
+  scriptTimeout?: number;
   baseline?: boolean;
+  /** Separate desktop Lighthouse audit of the starting URL. */
+  lighthouse?: boolean;
   browser?: BrowserName;
   headers?: Record<string, string>;
   cookies?: Cookie | Cookie[];
@@ -201,12 +210,15 @@ export interface LaunchOptions {
   delay?: Record<string, number>;
   delayUsing?: DelayMethod;
   device?: CustomDeviceDescriptor;
+  /** Original named descriptor retained for reusable UI definitions. */
+  deviceName?: string;
 }
 
 /**
  * Default options type (subset of LaunchOptions that have defaults)
  */
 export interface DefaultOptions {
+  resultsDir: string;
   baseline: boolean;
   browser: BrowserName;
   width?: number;
@@ -251,6 +263,255 @@ export interface SuccessfulTestResult {
 export interface FailedTestResult {
   success: false;
   error: string;
+  testId?: string;
+  resultsPath?: string;
+}
+
+/** Browser execution phases, independent from delivery and display policy. */
+export type RunPhase =
+  | 'validating'
+  | 'launching'
+  | 'running'
+  | 'capturing'
+  | 'finalizing'
+  | 'complete';
+
+/** A lifecycle event emitted by an executing capture. */
+export interface RunProgress {
+  testId: string;
+  resultsPath: string;
+  phase: RunPhase;
+  timestamp: string;
+}
+
+/** Capture outcomes; storage publication and network delivery are separate. */
+export type RunStatus =
+  'running' | 'passed' | 'failed' | 'cancelled' | 'interrupted' | 'dry';
+
+/** Integrity information for an artifact relative to its capture directory. */
+export interface ArtifactDescriptor {
+  size: number;
+  sha256: string;
+}
+
+/** Versioned portable capture identity and outcome in result.json. */
+export interface ResultManifest {
+  schemaVersion: 1;
+  testId: string;
+  status: RunStatus;
+  startedAt: string;
+  finishedAt?: string;
+  error?: string;
+  artifacts: Record<string, ArtifactDescriptor>;
+}
+
+/** Options for the installed, filesystem-backed local workspace. */
+export interface LocalServerOptions {
+  host?: string;
+  port?: number;
+  resultsDir?: string;
+  open?: boolean;
+}
+
+/** Outbound remote agent configuration; targets are explicitly allowlisted. */
+export interface AgentOptions {
+  controller: string;
+  tokenFile: string;
+  spoolDir?: string;
+  name?: string;
+  pollInterval?: number;
+  allowHosts?: string[];
+  signal?: AbortSignal;
+  /** Explicit development exception for a private HTTP controller endpoint. */
+  allowInsecureHttp?: boolean;
+}
+
+/** Portable identity for legacy archives without a capture manifest. */
+export interface IdentityManifest {
+  schemaVersion: 1;
+  testId: string;
+}
+
+/** Outgoing forwarding state is independent of a capture's outcome. */
+export type ForwardingState =
+  | 'awaiting_local_commit'
+  | 'waiting_review'
+  | 'pending'
+  | 'sending'
+  | 'retrying'
+  | 'paused'
+  | 'accepted'
+  | 'blocked'
+  | 'expired'
+  | 'failed'
+  | 'cancelled';
+
+export interface ForwardMetadata {
+  source: string;
+  name?: string;
+  description?: string;
+  filename?: string;
+}
+
+/** Remote acknowledgment, without assuming HTTP acceptance proves durable storage. */
+export interface ForwardingReceipt {
+  status: number;
+  accepted: true;
+  durableStorageConfirmed: boolean;
+  remoteTestId?: string;
+  remoteResultUrl?: string;
+}
+
+/** Secret-free forwarding status exposed through an authorized local UI. */
+export interface ForwardingDelivery {
+  deliveryId: string;
+  testId: string;
+  destinationLabel: string;
+  state: ForwardingState;
+  attemptCount: number;
+  createdAt: string;
+  updatedAt: string;
+  nextAttemptAt: string | null;
+  sourceExpiresAt: string;
+  lastStatus: number | null;
+  error: string | null;
+  receipt: ForwardingReceipt | null;
+  retryAvailable: boolean;
+  cancellationRequested: boolean;
+}
+
+/** Values supplied to trusted, local Playwright step callbacks. */
+export interface ScriptContext {
+  page: Page;
+  context: BrowserContext;
+  url: string;
+}
+
+export type ScriptStepKind = 'navigation' | 'interaction';
+
+export type DeclarativeScriptStep =
+  | { type: 'navigate'; url: string }
+  | { type: 'click' | 'wait'; selector: string };
+
+/** One measured action, with explicit browser readiness defined by its callback. */
+export interface ScriptStep {
+  name: string;
+  kind: ScriptStepKind;
+  timeout?: number;
+  run: (context: ScriptContext) => Promise<void>;
+}
+
+/** A trusted script can perform unmeasured setup before its known steps. */
+export interface TestScript {
+  name?: string;
+  setup?: (context: ScriptContext) => Promise<void>;
+  steps: ScriptStep[];
+}
+
+export type ScenarioStepStatus =
+  'pending' | 'running' | 'passed' | 'failed' | 'skipped' | 'cancelled';
+
+/** Step-relative media with a measured alignment to the session recording. */
+export interface ScenarioStepMedia {
+  status: 'available' | 'unavailable';
+  reason?: string;
+  videoPath?: string;
+  frameRate?: number;
+  frames?: Array<{ path: string; ms: number }>;
+  alignment?: {
+    method: 'color-calibration';
+    uncertaintyMs: number;
+    videoStartMs: number;
+  };
+}
+
+/** Serializable outcome for an individual measured interval. */
+export interface ScenarioStepResult {
+  id: string;
+  order: number;
+  name: string;
+  kind: ScriptStepKind;
+  status: ScenarioStepStatus;
+  artifactBase: string;
+  metricScope: 'navigation' | 'interval';
+  startingUrl?: string;
+  endingUrl?: string;
+  startOffsetMs?: number;
+  durationMs?: number;
+  documentTimeOrigin?: number;
+  error?: string;
+  artifacts?: Record<string, ArtifactDescriptor>;
+  media?: ScenarioStepMedia;
+}
+
+/** Shared multi-step artifact contract, independent of execution transport. */
+export interface ScenarioManifest {
+  schemaVersion: 1;
+  name?: string;
+  status: RunStatus;
+  startedAt: string;
+  finishedAt?: string;
+  durationMs: number;
+  error?: string;
+  coverStepId?: string;
+  /** Full recording; a session-clock offset is omitted unless measured. */
+  video?: { path: string; startOffsetMs?: number };
+  steps: ScenarioStepResult[];
+}
+
+export type LocalJobStatus =
+  | 'queued'
+  | 'running'
+  | 'finalizing'
+  | 'passed'
+  | 'failed'
+  | 'cancelled'
+  | 'interrupted';
+
+/** Durable local execution state; callbacks and secrets are never presets. */
+export interface LocalJob {
+  id: string;
+  name?: string;
+  description?: string;
+  createdAt: string;
+  updatedAt: string;
+  status: LocalJobStatus;
+  options: LaunchOptions;
+  testId?: string;
+  resultsPath?: string;
+  error?: string;
+  progress?: RunProgress;
+  script?: LocalScriptReference;
+}
+
+/** A pre-provisioned script reference; never executable source or an arbitrary path. */
+export interface LocalScriptReference {
+  id: string;
+  sha256: string;
+}
+
+/** Reusable named configuration, independent from immutable run snapshots. */
+export interface LocalDefinition {
+  id: string;
+  name: string;
+  description?: string;
+  options: LaunchOptions;
+  createdAt: string;
+  updatedAt: string;
+  script?: LocalScriptReference;
+}
+
+/** Capture metadata used to browse the local result library. */
+export interface LocalResultSummary {
+  testId: string;
+  url: string;
+  name?: string;
+  description?: string;
+  browser?: string;
+  date: string;
+  status: string;
+  hasScreenshot: boolean;
+  scenario?: unknown;
 }
 
 /**
@@ -469,7 +730,7 @@ export interface ResourceTiming {
  * Request priority information
  */
 export type PriorityObject = {
-  initialPriority: string,
+  initialPriority: string;
 };
 export interface PriorityInfo {
   [key: string]: PriorityObject;
@@ -540,6 +801,8 @@ export interface TestPaths {
  * Saved configuration in results directory
  */
 export interface SavedConfig {
+  schemaVersion?: 1;
+  testId?: string;
   url: string;
   date: string;
   options: LaunchOptions;
@@ -573,6 +836,7 @@ export type HARContentEncoding = typeof BASE64 | undefined;
  * HAR entry with extended timing data
  */
 export interface HarEntry {
+  pageref?: string;
   request: {
     url: string;
     method: string;
@@ -619,6 +883,9 @@ export interface HarPageTimings {
  * HAR page
  */
 export interface HarPage {
+  id?: string;
+  startedDateTime?: string;
+  title?: string;
   pageTimings: HarPageTimings;
 }
 
@@ -647,9 +914,7 @@ export interface HarData {
 
 /** A CSS syntax occurrence that can be resolved against Baseline data. */
 export type CSSFeatureDetection =
-  | CSSDescriptorDetection
-  | CSSPropertyDetection
-  | CSSPropertyValueDetection;
+  CSSDescriptorDetection | CSSPropertyDetection | CSSPropertyValueDetection;
 
 /** A descriptor mapped through the at-rule that defines its BCD namespace. */
 export interface CSSDescriptorDetection {
@@ -685,9 +950,7 @@ export interface CSSPropertyValueDetection {
 
 export type JSONPrimitive = boolean | number | string | null;
 export type JSONValue =
-  | JSONPrimitive
-  | JSONValue[]
-  | { [key: string]: JSONValue };
+  JSONPrimitive | JSONValue[] | { [key: string]: JSONValue };
 
 /**
  * Inputs available to the post-performance Baseline pipeline.
@@ -718,11 +981,7 @@ export interface CSSSource {
 
 /** How a JavaScript or Web API is exposed from the browser global object. */
 export type JSAPIKind =
-  | 'constructor'
-  | 'global_function'
-  | 'method'
-  | 'property'
-  | 'static_method';
+  'constructor' | 'global_function' | 'method' | 'property' | 'static_method';
 
 /** A browser-global API that can be correlated with Baseline compatibility. */
 export interface JSAPIRegistryEntry {
@@ -843,8 +1102,13 @@ declare global {
  * the options on to `normalizeCLIConfig` / `launchTest`.
  */
 export interface CLIOptions {
+  resultsDir?: string;
+  script?: string;
+  scriptTimeout?: number;
   url?: string;
   baseline?: boolean;
+  /** Separate desktop Lighthouse audit of the starting URL. */
+  lighthouse?: boolean;
   browser?: string;
   headers?: Record<string, string>;
   cookies?: Cookie | Cookie[];
@@ -853,7 +1117,7 @@ export interface CLIOptions {
   block?: string[];
   firefoxPrefs?: Record<string, string | number | boolean>;
   cpuThrottle?: number;
-  connectionType?: string;
+  connectionType?: string | false;
   width?: number;
   height?: number;
   frameRate?: number;
@@ -933,9 +1197,9 @@ export interface CustomDeviceDescriptor {
 // ============================================================================
 
 export interface testServerConfig {
-  fixturesDirPath: string,
-  delay?: number,
-  compress?: number
+  fixturesDirPath: string;
+  delay?: number;
+  compress?: number;
 }
 
 export const mimeTypes: Record<string, string> = {
@@ -950,5 +1214,59 @@ export const mimeTypes: Record<string, string> = {
   png: 'image/png',
   svg: 'image/svg_xml',
   webp: 'image/webp',
-  woff2: 'font/woff2'
+  woff2: 'font/woff2',
 };
+
+// Managed capture and browser-only custom measurement contracts.
+export interface TelescopeDeviceProfile {
+  name: string;
+  browser: 'chrome' | 'firefox' | 'safari';
+  width: number;
+  height: number;
+  isMobile?: boolean;
+}
+export interface TelescopeParameter {
+  type: 'string' | 'number' | 'boolean';
+  value: string | number | boolean;
+  secret?: boolean;
+}
+export interface TelescopeCustomMetric {
+  id: string;
+  name: string;
+  revision: number;
+  type: 'number' | 'boolean' | 'string' | 'json';
+  unit?: string;
+  kind: 'javascript' | 'user-timing' | 'page-value';
+  source: string;
+  scope: 'view' | 'step';
+}
+export interface TelescopeCaptureOptions {
+  device?: string;
+  headers?: Record<string, string>;
+  cookies?: Record<string, unknown>[];
+  flags?: string[];
+  blockDomains?: string[];
+  block?: string[];
+  delay?: Record<string, number>;
+  delayUsing?: 'continue' | 'fulfill';
+  firefoxPrefs?: Record<string, string | number | boolean>;
+  connectionType?:
+    'cable' | 'dsl' | '4g' | '3g' | '3gfast' | '3gslow' | '2g' | 'fios';
+  frameRate?: number;
+  disableJS?: boolean;
+  debug?: boolean;
+  auth?: { username: string; password: string; origin?: string };
+  overrideHost?: Record<string, string>;
+  userAgent?: string;
+  agentExtra?: string;
+  parameters?: Record<string, TelescopeParameter>;
+  customMetrics?: TelescopeCustomMetric[];
+}
+
+export interface TelescopeVariableContext {
+  url: string;
+  testId: string;
+  run: number;
+  cached: boolean;
+  version: string;
+}

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-label="Illustrative storefront page">
+  <rect width="1440" height="900" fill="#f2f4f7"/>
+  <rect width="1440" height="48" fill="#14273f"/>
+  <g fill="#ffffff" font-family="Arial, sans-serif"><text x="720" y="31" text-anchor="middle" font-size="16">Objects for everyday living · Sample storefront</text></g>
+  <rect y="48" width="1440" height="100" fill="#ffffff"/>
+  <g fill="#14273f" font-family="Arial, sans-serif"><text x="64" y="110" font-weight="700" font-size="32" letter-spacing="4">FORM &amp; FIELD</text><text x="650" y="108" font-size="19">Shop</text><text x="760" y="108" font-size="19">Collections</text><text x="930" y="108" font-size="19">Our story</text><text x="1250" y="108" font-size="19">Bag (0)</text></g>
+  <rect x="48" y="176" width="1344" height="454" rx="4" fill="#dce7ef"/>
+  <g fill="#14273f" font-family="Arial, sans-serif"><text x="100" y="260" font-size="16" letter-spacing="3">THE EVERYDAY COLLECTION</text><text x="96" y="344" font-size="64" font-weight="700">A little less.</text><text x="96" y="416" font-size="64" font-weight="700">A little better.</text><text x="100" y="470" font-size="20">Thoughtfully made pieces for the places we call home.</text></g>
+  <rect x="100" y="512" width="208" height="52" rx="4" fill="#14273f"/>
+  <text x="204" y="545" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="18">Explore collection</text>
+  <ellipse cx="1040" cy="568" rx="240" ry="26" fill="#14273f" opacity=".09"/>
+  <g fill="#2a5bd7"><rect x="926" y="300" width="226" height="160" rx="48"/><rect x="906" y="425" width="266" height="70" rx="23"/><path d="M937 482h24l-18 100h-20zm182 0h24l15 100h-20z"/></g>
+  <path d="M1210 236h8v326h-8z" fill="#14273f"/><ellipse cx="1214" cy="562" rx="60" ry="8" fill="#14273f"/><path d="M1174 191h80l44 86h-168z" fill="#ffd23f"/>
+  <g fill="#14273f" font-family="Arial, sans-serif"><text x="48" y="697" font-size="28" font-weight="700">Made to stay.</text><text x="1190" y="695" font-size="18">View all products</text></g>
+  <rect x="48" y="726" width="430" height="180" fill="#e4e8ee"/><rect x="505" y="726" width="430" height="180" fill="#e4e8ee"/><rect x="962" y="726" width="430" height="180" fill="#e4e8ee"/>
+  <path d="M215 775h80l30 28v55H185v-55z" fill="#2a5bd7"/><path d="M199 849h14v49h-14zm100 0h14v49h-14z" fill="#14273f"/>
+  <path d="M716 768h8v125h-8z" fill="#14273f"/><ellipse cx="720" cy="892" rx="48" ry="6" fill="#14273f"/><path d="M691 757h58l32 60H659z" fill="#ffd23f"/>
+  <rect x="1110" y="820" width="134" height="13" rx="6" fill="#138a84"/><path d="M1124 833h10v65h-10zm95 0h10v65h-10z" fill="#14273f"/>
+<rect x="48" y="176" width="1344" height="724" fill="#f2f4f7"/></svg>

@@ -1,0 +1,11 @@
+Cross Browser Test (CBT) is built on Telescope by Cloudflare.
+
+Copyright (c) 2026 Cloudflare, Inc. and contributors.
+Copyright (c) 2024 Tim Kadlec
+Copyright (c) 2026 Corridora
+
+The CBT web application, including Corridora modifications, is licensed under
+the Apache License, Version 2.0. The separately packaged agent and Waterfall
+use Apache-2.0 and retain the upstream copyright and attribution notices.
+See LICENSE for the license terms. Third-party components retain their own
+licenses and notices.
