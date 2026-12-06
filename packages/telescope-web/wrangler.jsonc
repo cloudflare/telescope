@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "telescope-web",
+  "name": "cbt-web",
   "main": "@astrojs/cloudflare/entrypoints/server",
   "compatibility_date": "2026-03-17",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -20,14 +20,12 @@
         {
           "binding": "TELESCOPE_DB",
           "database_name": "telescope-db-development",
-          "database_id": "9cb42d60-b1d5-4447-a04b-86ea48225f87",
           "migrations_dir": "migrations",
         },
       ],
       "r2_buckets": [
         {
           "binding": "RESULTS_BUCKET",
-          "bucket_name": "results-bucket-development",
         },
       ],
       "ai": {
@@ -35,16 +33,9 @@
       },
     },
     "staging": {
-      "account_id": "4b1c95badf17540db82cd8b431ae3eb0",
       "vars": {
         "ENABLE_AI_RATING": "true",
       },
-      "routes": [
-        {
-          "pattern": "staging.telescopetest.io",
-          "custom_domain": true,
-        },
-      ],
       "assets": {
         "binding": "ASSETS",
         "directory": "./dist",
@@ -53,14 +44,12 @@
         {
           "binding": "TELESCOPE_DB",
           "database_name": "telescope-db-staging",
-          "database_id": "88626165-c6c0-42bf-9e7d-c9317aa98968",
           "migrations_dir": "migrations",
         },
       ],
       "r2_buckets": [
         {
           "binding": "RESULTS_BUCKET",
-          "bucket_name": "results-bucket-staging",
         },
       ],
       "ai": {
@@ -68,16 +57,9 @@
       },
     },
     "production": {
-      "account_id": "4b1c95badf17540db82cd8b431ae3eb0",
       "vars": {
         "ENABLE_AI_RATING": "true",
       },
-      "routes": [
-        {
-          "pattern": "telescopetest.io",
-          "custom_domain": true,
-        },
-      ],
       "assets": {
         "binding": "ASSETS",
         "directory": "./dist",
@@ -86,14 +68,12 @@
         {
           "binding": "TELESCOPE_DB",
           "database_name": "telescope-db",
-          "database_id": "db0baebd-6b49-434b-bc31-fc9224ef4585",
           "migrations_dir": "migrations",
         },
       ],
       "r2_buckets": [
         {
           "binding": "RESULTS_BUCKET",
-          "bucket_name": "results-bucket",
         },
       ],
       "ai": {

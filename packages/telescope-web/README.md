@@ -67,20 +67,15 @@ This should fill your created file with the raw SQLite for your changes.
 
 One thing to note is that telescope-web uses Workers AI for AI content review on uploads. Workers AI _always_ uses tokens that can incur costs, even in local/remote testing. AI content review is disabled locally by default. You can optionally enable AI content review (which may start costing money) by running the command `cp .dev.vars.example .dev.vars` and setting `ENABLE_AI_RATING=true`.
 
-## Testing in Staging
+## Deployment configuration
 
-Staging allows you to test changes in a remote environment that isn't production. To deploy to staging, run `npm run deploy:staging`. This command will only work if you have permission to deploy to telescope-web's remote Worker.
+The checked-in Wrangler configuration is portable: it contains application
+bindings and no account IDs, database IDs, bucket names, or custom-domain routes.
+Local development uses local resources. Before a remote deployment, configure
+your own account and provision or select the resources required by your chosen
+environment. Keep environment-specific configuration out of public commits.
 
-## Deployment to Production
-
-Changes to the production website should only be deployed on Cloudflare workers on successful PR into @cloudflare/telescope. To run this deployment, we have a GitHub workflow `.github/workflows/deploy.yml`. This is what that workflow does:
-
-1. Checks out code
-2. Installs Node.js 24
-3. Installs project dependencies
-4. Applies any new D1 migrations
-5. Generates Prisma client
-6. Builds project (generates `dist/`)
-7. Deploys project (uploads `dist/` to Cloudflare)
-
-Once successful, the deployed site can be found on [telescopetest.io](telescopetest.io).
+The `staging` and `production` environments are examples for your own installation.
+No checked-in configuration grants access to an upstream deployment. Consult the
+[Wrangler configuration guide](https://developers.cloudflare.com/workers/wrangler/configuration/)
+when supplying account-specific resources and routes.
