@@ -1,9 +1,16 @@
-# Cross Browser Test (CBT) UI
+# Corridora Cross Browser Test — Web UI
 
-Cross Browser Test (CBT) is a SvelteKit application built on Telescope by Cloudflare. The app
-keeps Corridora's components, typography, theme tokens, forms, tables, metric
-cards, and HAR waterfall. It contains only the Cross Browser Test (CBT) workspace and its page
-directory.
+This package is the SvelteKit web application distributed by Corridora for
+Cross Browser Test (CBT). It combines Corridora's components, account integration,
+and page compositions with browser-testing and report functionality derived from
+[Telescope by Cloudflare](https://github.com/cloudflare/telescope). The original
+Telescope packages and repository are the work of Cloudflare and the upstream
+contributors. Corridora maintains this fork and its changes; upstream attribution
+is preserved in [NOTICE](NOTICE) and [LICENSE](LICENSE).
+
+The UI uses Corridora's typography, theme tokens, forms, tables, metric cards,
+and the shared HAR waterfall. Source paths and APIs that retain the Telescope
+name identify the existing integration contracts.
 
 From the repository root, install released dependencies and start development:
 

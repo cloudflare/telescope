@@ -1,12 +1,22 @@
-# Telescope
+# Corridora Cross Browser Test — Agent and CLI
 
-`@corridora/crossbrowsertest.agent` — A cross-browser performance testing CLI and Node.js library built on Playwright.
+`@corridora/cross-browser-test.agent` is the browser performance testing agent,
+CLI, and Node.js library distributed by Corridora for Cross Browser Test (CBT).
+It is based on [Telescope by Cloudflare](https://github.com/cloudflare/telescope),
+which uses Playwright to run browser tests. Corridora maintains this fork and its
+changes; the original Telescope packages and repository remain the work of
+Cloudflare and the upstream contributors. Their attribution is preserved in
+[NOTICE](NOTICE) and [LICENSE](LICENSE).
+
+The executable remains `telescope`. The `Telescope` class, `TELESCOPE_*`
+environment variables, and `x-telescope-id` header retain their existing names
+for compatibility.
 
 ## What it collects
 
 When you run the agent, it will load the page in the browser you chose and apply any special parameters you have provided. By default, it will store results for the test in a `/results` directory. Each test gets its own folder with the date prefixed, followed by a unique ID.
 
-> **Note:** Telescope injects an `x-telescope-id` header into every outgoing request during testing. This header carries a unique ID used to correlate timing data with HAR entries. It is sent to the target server and will be visible in the saved HAR file.
+> **Note:** The CBT agent injects an `x-telescope-id` header into every outgoing request during testing. This header carries a unique ID used to correlate timing data with HAR entries. It is sent to the target server and will be visible in the saved HAR file.
 
 Inside the test folder, the following files are added:
 
@@ -30,7 +40,7 @@ The workspace saves definitions, jobs, captures, and delivery history in that
 directory. Closing the browser leaves a job running; reopening the same directory
 retains prior results. Each rerun creates a new capture. Saved definitions omit
 credentials/cookies and sensitive headers; captured request data keeps its normal
-Telescope contents. The default loopback launch opens the browser with a
+capture contents. The default loopback launch opens the browser with a
 one-time sign-in that expires after two minutes. The terminal prints the
 workspace address without credentials.
 
@@ -133,7 +143,7 @@ is disabled unless configured; see the web application guide for settings.
 
 ## Parameters
 
-A full list of parameters can be printed to the terminal by running `telescope --help`. Running `telescope` (or `npx @corridora/crossbrowsertest.agent`) with no arguments also prints the help message.
+A full list of parameters can be printed to the terminal by running `telescope --help`. Running `telescope` (or `npx @corridora/cross-browser-test.agent`) with no arguments also prints the help message.
 
 The URL to test can be provided either as a positional argument or via the `-u`/`--url` option:
 
@@ -199,7 +209,7 @@ Options:
 
 ### Browser Support
 
-Telescope uses Playwright to control and manage individual browser engines:
+The CBT agent uses Playwright to control and manage individual browser engines:
 
 ```
 telescope -u https://www.example.com -b firefox
@@ -331,7 +341,7 @@ telescope -u https://www.example.com -b firefox \
 ## Docker
 
 Build and run from the repository root. The image uses the root lockfile and
-builds only the Telescope workspace:
+builds only the CBT agent workspace:
 
 ```bash
 # Build
@@ -400,11 +410,13 @@ profile's upstream source.
 ### Quick start
 
 ```bash
-npm install -g @corridora/crossbrowsertest.agent
+npm install -g @corridora/cross-browser-test.agent
 telescope https://example.com
 ```
 
-The `postinstall` script automatically runs `npx playwright install` to download Chrome, Firefox, and Safari (~700MB, may take 2–5 minutes).
+The `postinstall` script runs `npx playwright install` to download Playwright's
+Chromium, Firefox, and WebKit browsers. Branded browser channels have separate
+installation requirements, described below.
 
 After `npm install -g`, the `telescope` command is on your PATH and can be invoked directly without `npx`. Verify with `which telescope` (Unix) or `where telescope` (Windows).
 
@@ -419,25 +431,28 @@ export PATH="$(npm config get prefix)/bin:$PATH"
 From the repo root:
 
 ```bash
-npm install
+npm ci --ignore-scripts --workspace packages/telescope --workspace packages/waterfall --include-workspace-root
 npm run build -w packages/telescope
+npx playwright install
 npm link                          # registers the `telescope` command globally
 ```
 
-Or from `packages/telescope/` directly:
+After installing from the root, you can also build and link from
+`packages/telescope/` directly:
 
 ```bash
 cd packages/telescope
-npm install
 npm run build
 npm link
 ```
 
 ### Browsers
 
-### Chrome, Firefox, and Safari
+### Playwright browser engines
 
-Telescope's `postinstall` script automatically runs `npx playwright install` to install `chrome`, `firefox`, and `safari`. The download is ~700MB and may take 2–5 minutes.
+The CBT agent's `postinstall` script runs `npx playwright install` to install
+Playwright's Chromium, Firefox, and WebKit browsers. Branded browser channels
+such as Chrome and Edge have separate installation requirements.
 
 If you skipped the postinstall (e.g. `npm install --ignore-scripts`), run it manually:
 
@@ -455,7 +470,7 @@ Chrome Canary must be manually installed, please download and install from: http
 
 ### ffmpeg
 
-Telescope uses `ffmpeg` to process the video and generate filmstrip images. You will need to have it installed on your machine.
+The CBT agent uses `ffmpeg` to process video and generate filmstrip images. You will need to have it installed on your machine.
 
 For MacOS you can use `homebrew` to install it:
 
@@ -468,7 +483,7 @@ brew install ffmpeg
 You can run telescope from within a Node.js script:
 
 ```javascript
-import { launchTest } from '@corridora/crossbrowsertest.agent';
+import { launchTest } from '@corridora/cross-browser-test.agent';
 
 const result = await launchTest({
   url: 'https://example.com',

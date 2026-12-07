@@ -1,6 +1,7 @@
 name: Release
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -12,7 +13,7 @@ concurrency:
 jobs:
   check:
     name: Pre-release Checks
-    if: ${{ github.repository_owner == 'cloudflare' }}
+    if: ${{ github.repository == 'corridora/app.cross-browser-test' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -24,10 +25,16 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: "24"
-          cache: "npm"
+          package-manager-cache: false
+
+      - name: Install npm with trusted publishing support
+        run: npm install --global npm@11
 
       - name: Install dependencies (skip postinstall)
-        run: npm ci --ignore-scripts
+        run: npm ci --ignore-scripts --workspace packages/telescope --workspace packages/waterfall --include-workspace-root
+
+      - name: Check release publisher
+        run: npm run test:release
 
       - name: Build telescope
         run: npm run build -w packages/telescope
@@ -41,7 +48,7 @@ jobs:
   release:
     name: Release
     needs: check
-    if: ${{ github.repository_owner == 'cloudflare' }}
+    if: ${{ github.repository == 'corridora/app.cross-browser-test' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       id-token: write
@@ -57,11 +64,14 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: "24"
-          cache: "npm"
+          package-manager-cache: false
           registry-url: "https://registry.npmjs.org"
 
+      - name: Install npm with trusted publishing support
+        run: npm install --global npm@11
+
       - name: Install dependencies (skip postinstall)
-        run: npm ci --ignore-scripts
+        run: npm ci --ignore-scripts --workspace packages/telescope --workspace packages/waterfall --include-workspace-root
 
       - name: Build telescope
         run: npm run build -w packages/telescope
@@ -76,10 +86,10 @@ jobs:
       - name: Compute next versions
         id: next_version
         run: |
-          npx changeset status --output=release-status.json || true
-          if [ -f release-status.json ]; then
-            TELESCOPE_VERSION=$(node -e "const r=require('./release-status.json').releases||[]; const t=r.find(x=>x.name==='@cloudflare/telescope'); console.log(t?t.newVersion:'')")
-            WATERFALL_VERSION=$(node -e "const r=require('./release-status.json').releases||[]; const t=r.find(x=>x.name==='@cloudflare/waterfall'); console.log(t?t.newVersion:'')")
+          npx --no-install changeset status --output="$RUNNER_TEMP/release-status.json"
+          if [ -f "$RUNNER_TEMP/release-status.json" ]; then
+            TELESCOPE_VERSION=$(node -e "const r=require(process.argv[1]).releases||[]; const t=r.find(x=>x.name==='@corridora/cross-browser-test.agent'); console.log(t?t.newVersion:'')" "$RUNNER_TEMP/release-status.json")
+            WATERFALL_VERSION=$(node -e "const r=require(process.argv[1]).releases||[]; const t=r.find(x=>x.name==='@corridora/waterfall'); console.log(t?t.newVersion:'')" "$RUNNER_TEMP/release-status.json")
           else
             TELESCOPE_VERSION=""
             WATERFALL_VERSION=""
@@ -110,10 +120,9 @@ jobs:
         uses: changesets/action@v1.7.0
         with:
           version: npm run version-packages
-          publish: npx changeset publish
+          publish: npm run release
           title: "Publish ${{ steps.next_version.outputs.title }}"
           commit: "Publish ${{ steps.next_version.outputs.title }}"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: "true"

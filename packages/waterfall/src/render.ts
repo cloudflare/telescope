@@ -242,6 +242,8 @@ function renderRow(
   // data-* attributes encode all values needed by _entryFromRow() in the
   // web component's adopt path, so interactivity works without re-fetching HAR.
   const data = rowDataAttrs(entry);
+  // Keep the whitespace in the generated HTML stable.
+  // prettier-ignore
   const queueingAttr =
     data['blocked-queueing'] !== undefined
       ? html`    data-blocked-queueing="${data['blocked-queueing']}"`
@@ -253,6 +255,7 @@ function renderRow(
 
   // rowClassStr and statusCls come from layout.ts helpers that build strings
   // from typeConfig() keys and hardcoded status buckets — not from HAR data.
+  // prettier-ignore
   return html`<li
     class="${safe(rowClassStr)}"
     data-index="${index}"
@@ -301,14 +304,14 @@ ${queueingAttr}
  *
  * @example
  * // Node.js / build script
- * import { renderToHTML } from '@cloudflare/waterfall';
+ * import { renderToHTML } from '@corridora/waterfall/render';
  * const html = renderToHTML(har);
  * fs.writeFileSync('waterfall.html', `<waterfall-chart>${html}</waterfall-chart>`);
  *
  * @example
  * // SSR (e.g. Astro)
  * ---
- * import { renderToHTML } from '@cloudflare/waterfall';
+ * import { renderToHTML } from '@corridora/waterfall/render';
  * const html = renderToHTML(har);
  * ---
  * <waterfall-chart set:html={html} />

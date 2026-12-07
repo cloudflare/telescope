@@ -39,6 +39,7 @@ function parseJSON<T>(flag: string, value: string, schema: ZodSchema<T>): T {
 }
 
 import type {
+  AgentOptions,
   LaunchOptions,
   BrowserConfigOptions,
   SuccessfulTestResult,
@@ -241,6 +242,7 @@ async function executeTest(options: LaunchOptions): Promise<TestResult> {
   };
   config.signal?.addEventListener('abort', abort, { once: true });
   let executionFailed = false;
+  let result: TestResult;
 
   try {
     Runner.reportProgress('validating');
@@ -253,34 +255,34 @@ async function executeTest(options: LaunchOptions): Promise<TestResult> {
       await Runner.cleanup();
       Runner.reportProgress('complete');
 
-      return {
+      result = {
         success: true,
         dry: true,
         testId: Runner.TESTID,
         resultsPath: Runner.paths.results,
       };
-    }
-
-    config.signal?.throwIfAborted();
-    Runner.reportProgress('launching');
-    await Runner.setupTest();
-    config.signal?.throwIfAborted();
-    Runner.reportProgress('running');
-    if (script) {
-      await (await import('./scriptRunner.js')).executeScript(Runner, script);
     } else {
-      await Runner.doNavigation();
-    }
-    config.signal?.throwIfAborted();
-    Runner.reportProgress('finalizing');
-    await Runner.postProcess();
-    Runner.reportProgress('complete');
+      config.signal?.throwIfAborted();
+      Runner.reportProgress('launching');
+      await Runner.setupTest();
+      config.signal?.throwIfAborted();
+      Runner.reportProgress('running');
+      if (script) {
+        await (await import('./scriptRunner.js')).executeScript(Runner, script);
+      } else {
+        await Runner.doNavigation();
+      }
+      config.signal?.throwIfAborted();
+      Runner.reportProgress('finalizing');
+      await Runner.postProcess();
+      Runner.reportProgress('complete');
 
-    return {
-      success: true,
-      testId: Runner.TESTID,
-      resultsPath: Runner.paths.results,
-    };
+      result = {
+        success: true,
+        testId: Runner.TESTID,
+        resultsPath: Runner.paths.results,
+      };
+    }
   } catch (error) {
     executionFailed = true;
     try {
@@ -288,7 +290,7 @@ async function executeTest(options: LaunchOptions): Promise<TestResult> {
     } catch (_finalizationError) {
       // Preserve the original execution error and its capture location.
     }
-    return {
+    result = {
       success: false,
       error: config.signal?.aborted
         ? 'Test cancelled'
@@ -306,16 +308,20 @@ async function executeTest(options: LaunchOptions): Promise<TestResult> {
         await Runner.writeResultManifest('failed', message).catch(
           () => undefined,
         );
-        return {
+        result = {
           success: false,
           error: message,
           testId: Runner.TESTID,
           resultsPath: Runner.paths.results,
         };
+      } else {
+        log(
+          'Cleanup failed after execution error: ' + (error as Error).message,
+        );
       }
-      log('Cleanup failed after execution error: ' + (error as Error).message);
     }
   }
+  return result;
 }
 
 /**
@@ -589,7 +595,7 @@ export default function browserAgent(): void {
   program.parse(process.argv);
 
   // Show help and exit when invoked with no arguments at all
-  // (e.g. `npx @corridora/crossbrowsertest.agent` or bare `telescope`)
+  // (e.g. `npx @corridora/cross-browser-test.agent` or bare `telescope`)
   if (process.argv.length <= 2) {
     program.outputHelp();
     process.exit(0);
@@ -722,7 +728,7 @@ async function serviceCommand(mode: 'local' | 'agent'): Promise<void> {
   process.once('SIGINT', stop);
   try {
     const { startAgent } = await import('./agent.js');
-    const opts = command.opts<import('./types.js').AgentOptions>();
+    const opts = command.opts<AgentOptions>();
     await startAgent({ ...opts, signal: controller.signal });
   } finally {
     process.removeListener('SIGTERM', stop);

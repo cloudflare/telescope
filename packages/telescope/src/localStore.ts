@@ -241,7 +241,7 @@ export class LocalStore {
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
         if (fs.lstatSync(this.lockFile).isSymbolicLink())
-          throw new Error('Invalid workspace lock');
+          throw new Error('Invalid workspace lock', { cause: error });
         const lock = optionalJson<{
           pid?: number;
           host?: string;
@@ -259,7 +259,9 @@ export class LocalStore {
           }
         }
         if (recent || live)
-          throw new Error(`Results directory is already in use: ${this.root}`);
+          throw new Error(`Results directory is already in use: ${this.root}`, {
+            cause: error,
+          });
         fs.rmSync(this.lockFile);
         fs.writeFileSync(
           this.lockFile,

@@ -1,10 +1,20 @@
-# `<waterfall-chart>` web component
+# Corridora Cross Browser Test — Waterfall
 
-A self-contained, framework-free web component that renders an HTTP Archive
+`@corridora/waterfall` is the HAR waterfall component distributed by Corridora
+for Cross Browser Test (CBT), based on the Waterfall package from
+[Telescope by Cloudflare](https://github.com/cloudflare/telescope). The original
+package and repository were created by their upstream authors; this repository
+contains Corridora's fork and changes. Upstream copyright and license notices are
+preserved in [NOTICE](NOTICE) and [LICENSE](LICENSE).
+
+The framework-free `<waterfall-chart>` web component renders an HTTP Archive
 (HAR) waterfall chart. Styling lives in a standalone `waterfall.css` — link it
 in `<head>` and the chart renders correctly with or without JavaScript.
 
-**Live demo:** [waterfall.telescopetest.io](https://waterfall.telescopetest.io)
+**Corridora demo:** [Cross Browser Test](https://app.corridora.ai/cbt/demo).
+**Upstream demo:** [Cloudflare Telescope Waterfall](https://waterfall.telescopetest.io).
+
+Install the Corridora distribution with `npm install @corridora/waterfall`.
 
 ## Usage
 
@@ -24,8 +34,10 @@ JS bundle required.
 
 ```js
 // build script (Node.js)
-import { renderToHTML } from '@corridora/waterfall';
-import har from './pageload.har' assert { type: 'json' };
+import { readFileSync } from 'node:fs';
+import { renderToHTML } from '@corridora/waterfall/render';
+
+const har = JSON.parse(readFileSync('./pageload.har', 'utf8'));
 
 const html = renderToHTML(har);
 // inject html between <waterfall-chart> tags in your HTML template
@@ -75,8 +87,10 @@ import { WaterfallChart, renderToHTML } from '@corridora/waterfall';
 ```
 
 Importing the package side-effect-registers the `<waterfall-chart>` custom
-element. `renderToHTML(har)` is the same pure function used by drop-in
-consumers — it runs in Node.js or the browser with no DOM dependency.
+element and loads its stylesheet for bundlers. For Node.js build scripts and
+server rendering, import `renderToHTML` from `@corridora/waterfall/render`.
+That entry has no CSS imports, DOM dependency, or custom-element registration.
+Both entries expose the same rendering function.
 
 ## CLI
 
@@ -209,9 +223,20 @@ document.documentElement.setAttribute('data-theme', 'dark');
 
 ### Waterfall component
 
+From the repository root, install the component and release tooling without the
+web app's separate dependencies, then install Chromium for the browser tests:
+
 ```bash
-npm install           # install dependencies
+npm ci --ignore-scripts --workspace packages/waterfall --include-workspace-root
+npx playwright install chromium
+cd packages/waterfall
+```
+
+From `packages/waterfall/`:
+
+```bash
 npm run build         # tsc + Vite library build → dist/
+npm pack              # rebuild automatically, then create the npm tarball
 npm run typecheck     # type-check without emitting
 npm run format        # run Prettier
 npm test              # run Vitest + Playwright tests
@@ -219,11 +244,12 @@ npm test              # run Vitest + Playwright tests
 
 `npm run build` produces two sets of artifacts in `dist/`:
 
-| File(s)                            | Audience                                                               |
-| ---------------------------------- | ---------------------------------------------------------------------- |
-| `index.js`, `*.js`, `*.d.ts`       | Bundler consumers (`import { … } from '@corridora/waterfall'`)        |
-| `waterfall.js`, `waterfall.js.map` | Drop-in consumers (`<script type="module" src="…/waterfall.js">`)      |
-| `waterfall.css`                    | Both — link directly or `import '@corridora/waterfall/waterfall.css'` |
+| File(s)                            | Audience                                                                     |
+| ---------------------------------- | ---------------------------------------------------------------------------- |
+| `index.js`, `*.js`, `*.d.ts`       | Bundler consumers (`import { … } from '@corridora/waterfall'`)               |
+| `render.js`, `render.d.ts`         | Node.js / SSR (`import { renderToHTML } from '@corridora/waterfall/render'`) |
+| `waterfall.js`, `waterfall.js.map` | Drop-in consumers (`<script type="module" src="…/waterfall.js">`)            |
+| `waterfall.css`                    | Both — link directly or `import '@corridora/waterfall/waterfall.css'`        |
 
 ### Demo pages
 
@@ -233,7 +259,6 @@ exploration** of the component (theme toggle, file picker, URL input) — not
 for automated tests, which use their own fixtures (see below).
 
 ```bash
-npm install           # install dependencies
 npm run dev           # serve demo pages for local development
                       # (a `predev` hook runs `npm run build` first so
                       # /waterfall/waterfall.js is up to date)
@@ -280,5 +305,3 @@ ephemeral server via `createFixtureServer()`.
 One test file — `toggle.test.ts` — _does_ use the demo pages, because it
 specifically tests the demo's theme-toggle widget (`public/theme.js`). Every
 other browser test uses the fixtures.
-
-# waterfall

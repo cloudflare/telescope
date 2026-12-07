@@ -13,7 +13,12 @@
       "default": "./dist/index.js"
     },
     "./waterfall.js": "./dist/waterfall.js",
-    "./waterfall.css": "./dist/waterfall.css"
+    "./waterfall.css": "./dist/waterfall.css",
+    "./render": {
+      "types": "./dist/render.d.ts",
+      "import": "./dist/render.js",
+      "default": "./dist/render.js"
+    }
   },
   "bin": {
     "waterfall": "./dist/cli.js"
@@ -40,7 +45,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "clean": "rm -rf dist dist-demo node_modules"
+    "clean": "rm -rf dist dist-demo node_modules",
+    "prepack": "npm run build"
   },
   "devDependencies": {
     "playwright": "^1.61.1",
@@ -56,6 +62,15 @@
     "custom-element",
     "performance"
   ],
-  "author": "Cloudflare Inc.",
-  "license": "Apache-2.0"
+  "author": "Corridora Inc.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/corridora/app.cross-browser-test.git",
+    "directory": "packages/waterfall"
+  },
+  "homepage": "https://github.com/corridora/app.cross-browser-test/tree/main/packages/waterfall#readme",
+  "bugs": {
+    "url": "https://github.com/corridora/app.cross-browser-test/issues"
+  }
 }

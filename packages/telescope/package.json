@@ -1,5 +1,5 @@
 {
-  "name": "@corridora/crossbrowsertest.agent",
+  "name": "@corridora/cross-browser-test.agent",
   "version": "1.2.1",
   "description": "Cross-browser performance testing agent and library, built on Playwright. Collects HAR, Web Vitals, screenshots, filmstrip, and video.",
   "main": "dist/src/index.js",
@@ -61,7 +61,7 @@
     "page-load",
     "cloudflare"
   ],
-  "author": "Cloudflare Inc.",
+  "author": "Corridora Inc.",
   "license": "Apache-2.0",
   "publishConfig": {
     "access": "public",
@@ -102,5 +102,14 @@
   },
   "engines": {
     "node": ">=24"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/corridora/app.cross-browser-test.git",
+    "directory": "packages/telescope"
+  },
+  "homepage": "https://github.com/corridora/app.cross-browser-test/tree/main/packages/telescope#readme",
+  "bugs": {
+    "url": "https://github.com/corridora/app.cross-browser-test/issues"
   }
 }

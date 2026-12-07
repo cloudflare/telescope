@@ -2,7 +2,7 @@
 
 ## Repository Overview
 
-`@corridora/crossbrowsertest.agent` is a TypeScript browser performance testing library and CLI built on Playwright. It launches real browsers (Chrome, Chrome Beta, Canary, Firefox, Safari, Edge), collects HAR files, Web Vitals, and performance metrics, and produces HTML reports.
+`@corridora/cross-browser-test.agent` is a TypeScript browser performance testing library and CLI built on Playwright. It launches real browsers (Chrome, Chrome Beta, Canary, Firefox, Safari, Edge), collects HAR files, Web Vitals, and performance metrics, and produces HTML reports.
 
 Key subdirectories (relative to `packages/telescope/`):
 

@@ -570,7 +570,8 @@ export async function startAgent(options: AgentOptions): Promise<void> {
       (runOptions.script
         ? (runOptions.scriptTimeout ?? 600_000)
         : Math.min(claim.options.timeout ?? DEFAULT_OPTIONS.timeout, 300_000)) +
-      90_000 + (runOptions.lighthouse ? 150_000 : 0);
+      90_000 +
+      (runOptions.lighthouse ? 150_000 : 0);
     let forceTimer: ReturnType<typeof setTimeout> | undefined;
     const cancel = () => {
       cancelled = true;
@@ -851,7 +852,7 @@ async function stopAbandonedWorker(
   attemptId: string,
 ): Promise<void> {
   if (!pid || process.platform === 'win32') return;
-  let command = '';
+  let command: string;
   try {
     if (process.platform === 'linux')
       command = (await readFile(`/proc/${pid}/cmdline`, 'utf8')).replaceAll(
