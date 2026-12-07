@@ -63,7 +63,7 @@ describe('CLI: help and usage', () => {
   it('--help prints usage and exits 0', () => {
     const r = runCli(['--help']);
     expect(r.status).toBe(0);
-    expect(r.stdout).toMatch(/Usage: npx @cloudflare\/waterfall/);
+    expect(r.stdout).toMatch(/Usage: npx @corridora\/waterfall/);
     expect(r.stdout).toMatch(/--attr/);
     expect(r.stdout).toMatch(/--no-js/);
   });
@@ -71,7 +71,7 @@ describe('CLI: help and usage', () => {
   it('-h prints usage and exits 0', () => {
     const r = runCli(['-h']);
     expect(r.status).toBe(0);
-    expect(r.stdout).toMatch(/Usage: npx @cloudflare\/waterfall/);
+    expect(r.stdout).toMatch(/Usage: npx @corridora\/waterfall/);
   });
 
   it('exits non-zero with usage when no args are provided', () => {

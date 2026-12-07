@@ -1,5 +1,5 @@
 ---
-"@corridora/crossbrowsertest.agent": patch
+"@corridora/cross-browser-test.agent": patch
 "@corridora/waterfall": patch
 "@corridora/crossbrowsertest.web": patch
 ---

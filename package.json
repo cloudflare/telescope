@@ -16,10 +16,11 @@
     "lint:fix": "npm run lint:fix --workspaces",
     "prettier": "npm run prettier --workspaces",
     "changeset": "changeset",
-    "version-packages": "changeset version && npm install --package-lock-only",
-    "release": "changeset publish",
+    "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts --workspace packages/telescope --workspace packages/waterfall --include-workspace-root",
+    "release": "node scripts/publish-packages.mjs",
     "build:web": "npm run build -w packages/waterfall && npm run build -w packages/web",
-    "pack:preview": "npm run build && npm pack -w packages/waterfall -w packages/telescope -w packages/web --ignore-scripts"
+    "pack:preview": "npm run build && npm pack -w packages/waterfall -w packages/telescope -w packages/web --ignore-scripts",
+    "test:release": "node --test scripts/publish-packages.test.mjs"
   },
   "bin": {
     "telescope": "packages/telescope/dist/src/cli.js"

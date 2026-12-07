@@ -81,7 +81,7 @@ export function createControllerTelemetry(environment: NodeJS.ProcessEnv) {
             },
             scopeSpans: [
               {
-                scope: { name: '@corridora/crossbrowsertest.agent/local-controller' },
+                scope: { name: '@corridora/cross-browser-test.agent/local-controller' },
                 spans: [
                   {
                     name,

@@ -6,11 +6,11 @@ on:
   push:
     branches: [main]
     paths-ignore:
-      - "packages/telescope-web/**"
+      - "packages/web/**"
   pull_request:
     branches: [main]
     paths-ignore:
-      - "packages/telescope-web/**"
+      - "packages/web/**"
 
 jobs:
   # Detect which package directories changed so we can skip unaffected test jobs.
@@ -37,11 +37,15 @@ jobs:
               - 'package.json'
               - 'package-lock.json'
               - '.github/workflows/test.yml'
+              - '.github/workflows/release.yml'
+              - 'scripts/publish-packages*.mjs'
               - 'packages/telescope/**'
             waterfall:
               - 'package.json'
               - 'package-lock.json'
               - '.github/workflows/test.yml'
+              - '.github/workflows/release.yml'
+              - 'scripts/publish-packages*.mjs'
               - 'packages/waterfall/**'
 
   test-telescope:
@@ -77,7 +81,10 @@ jobs:
       # single lockfile at the root, so `npm ci` cannot run inside a package.
       - name: Install dependencies
         # don't install the browsers since we're using the pre-built container
-        run: npm ci --ignore-scripts
+        run: npm ci --ignore-scripts --workspace packages/telescope --workspace packages/waterfall --include-workspace-root
+
+      - name: Check release publisher
+        run: npm run test:release
 
       - name: Build TypeScript
         run: npm run build -w packages/telescope
@@ -120,7 +127,7 @@ jobs:
       # single lockfile at the root, so `npm ci` cannot run inside a package.
       - name: Install dependencies
         # Don't run lifecycle scripts (the pre-built container already has browsers).
-        run: npm ci --ignore-scripts
+        run: npm ci --ignore-scripts --workspace packages/telescope --workspace packages/waterfall --include-workspace-root
 
       - name: Build
         run: npm run build -w packages/waterfall

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * @cloudflare/waterfall — CLI
+ * @corridora/waterfall — CLI
  *
  * Renders a HAR file to a standalone HTML document and copies the
  * `waterfall.css` and `waterfall.js` assets into a sibling `waterfall/`
@@ -10,7 +10,7 @@
  * served statically.
  *
  * Usage:
- *   npx @cloudflare/waterfall [--attr] [--no-js] <input.har> [output.html | --]
+ *   npx @corridora/waterfall [--attr] [--no-js] <input.har> [output.html | --]
  *
  * If the output path is omitted, the HTML file is named after the HAR file
  * (e.g. demo.har → demo.html) and written to the current working directory.
@@ -18,7 +18,7 @@
  * If the output is `--`, the bare `<waterfall-chart>…</waterfall-chart>`
  * snippet is written to stdout (no document scaffolding, no asset copying,
  * no logging on stdout) so it can be redirected or piped into other tools:
- *   npx @cloudflare/waterfall abc.har -- > abc_component_only.html
+ *   npx @corridora/waterfall abc.har -- > abc_component_only.html
  *
  * --attr:  instead of pre-rendering the waterfall HTML into the document,
  *   copy the HAR file next to the output and emit
@@ -60,7 +60,7 @@ interface ParsedArgs {
 
 function printUsage(stream: NodeJS.WriteStream): void {
   stream.write(
-    'Usage: npx @cloudflare/waterfall [--attr] [--no-js] <input.har> [output.html | --]\n' +
+    'Usage: npx @corridora/waterfall [--attr] [--no-js] <input.har> [output.html | --]\n' +
       '\n' +
       'If [output.html] is omitted, it is derived from the input filename\n' +
       '(e.g. demo.har → demo.html) and written to the current directory.\n' +
@@ -255,8 +255,7 @@ function escAttr(s: string): string {
 }
 
 type ChartBody =
-  | { mode: 'inline'; innerHtml: string }
-  | { mode: 'attr'; src: string };
+  { mode: 'inline'; innerHtml: string } | { mode: 'attr'; src: string };
 
 /**
  * Render just the `<waterfall-chart>…</waterfall-chart>` element (no

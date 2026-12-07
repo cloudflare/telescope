@@ -63,7 +63,7 @@ export function sampleReportArtifacts(result: TelescopeResult, journey = false):
       timeout: result.timeout * 1000, frameRate: 2 / scale, connectionType: result.network === 'Unthrottled' ? false : result.network,
       cpuThrottle: 1, disableJS: false, delayUsing: 'networkidle', delay: { afterLoad: 0 },
       headers: { 'X-Example-Capture': 'design-preview' }, args: ['--disable-extensions'],
-      command: ['npx', '@corridora/crossbrowsertest.agent', '--url', result.url, '--browser', browserKey(result.browser), '--zip', '--frameRate', String(2 / scale)] },
+      command: ['npx', '@corridora/cross-browser-test.agent', '--url', result.url, '--browser', browserKey(result.browser), '--zip', '--frameRate', String(2 / scale)] },
     browserConfig: { engine: ['Safari', 'webkit'].includes(result.browser) ? 'webkit' : result.browser === 'Firefox' ? 'firefox' : 'chromium',
       channel: result.browser === 'Firefox' || result.browser === 'Safari' ? undefined : browserKey(result.browser),
       headless: true, viewport: { width: viewport[0] || 1440, height: viewport[1] || 900 },
