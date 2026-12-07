@@ -1,6 +1,6 @@
 {
   "name": "@corridora/crossbrowsertest.web",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "type": "module",
   "description": "Cross Browser Test web application",
   "scripts": {
@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@corridora/design-system": "0.1.0",
-    "@corridora/waterfall": "0.1.1",
+    "@corridora/waterfall": "0.1.2",
     "sanitize-html": "2.18.1"
   },
   "devDependencies": {
