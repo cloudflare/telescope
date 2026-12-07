@@ -51,6 +51,11 @@ export async function runLighthouseAudit(
         defaultViewport: null,
         ignoreDefaultArgs: ['--enable-automation'],
         args: [
+          // Match the capture browser's root-user policy. Chromium cannot start
+          // with its sandbox enabled as root in the Playwright CI container.
+          ...(process.getuid?.() === 0
+            ? ['--no-sandbox', '--disable-setuid-sandbox']
+            : []),
           '--disable-dev-shm-usage',
           '--no-first-run',
           '--disable-quic',

@@ -35,8 +35,24 @@ beforeEach(async () => {
 
 afterEach(async () => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
   await rm(root, { recursive: true, force: true });
 });
+
+it.skipIf(!process.getuid).each([0, 1000])(
+  'applies Chromium sandbox flags only for root (uid %s)',
+  async uid => {
+    vi.spyOn(process, 'getuid').mockReturnValue(uid);
+    await runLighthouseAudit(options, root);
+    const args = mocks.launch.mock.calls[0][0].args as string[];
+    expect(args.includes('--no-sandbox')).toBe(uid === 0);
+    expect(args.includes('--disable-setuid-sandbox')).toBe(uid === 0);
+    expect(
+      JSON.parse(await readFile(path.join(root, 'lighthouse.json'), 'utf8'))
+        .status,
+    ).toBe('completed');
+  },
+);
 
 it('passes a pipe-backed page to Lighthouse without a debugging port', async () => {
   await runLighthouseAudit(options, root);
