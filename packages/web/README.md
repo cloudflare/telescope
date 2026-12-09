@@ -195,6 +195,8 @@ Cross Browser Test (CBT) data**. Example empty and unavailable states use `_stat
 `_state=error` on Cross Browser Test (CBT) subpages.
 
 Results lists start with a Filters panel and omit the separate page heading.
+The central Completed tab retains List/Grid views with a saved browser preference;
+Failed and Pending remain lists. Both Completed layouts use the same 25-row page.
 
 ## Result report components
 
