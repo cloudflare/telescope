@@ -1271,13 +1271,13 @@ test("managed operator location requires an administrator and follows capture pu
       assert.equal(await setup.getByRole("region", { name: "Run charge", exact: true }).count(), 0);
       const setupBox = await setup.boundingBox();
       assert.ok((await charge.boundingBox()).y >= setupBox.y + setupBox.height);
-      const runs = page.getByRole("tabpanel", { name: "#runs", exact: true });
+      const runs = page.getByRole("tabpanel", { name: "Runs", exact: true });
       const throttling = page.getByRole("tabpanel", { name: "Throttling", exact: true });
       const scripting = page.getByRole("tabpanel", { name: "Scripting", exact: true });
       const summary = page.getByText("Advanced settings", { exact: true });
       const advanced = page.locator("details").filter({ has: summary });
       const tabs = advanced.getByRole("tablist", { name: "Advanced settings", exact: true });
-      const runsTab = tabs.getByRole("tab", { name: "#runs", exact: true });
+      const runsTab = tabs.getByRole("tab", { name: "Runs", exact: true });
       const throttlingTab = tabs.getByRole("tab", { name: "Throttling", exact: true });
       const scriptingTab = tabs.getByRole("tab", { name: "Scripting (coming soon)", exact: true });
       assert.equal(await advanced.getAttribute("open"), null);
@@ -1325,7 +1325,7 @@ test("managed operator location requires an administrator and follows capture pu
       await page.getByRole("textbox", { name: "Test name" }).fill(run.name);
       await summary.click();
       assert.deepEqual(await tabs.getByRole("tab").allTextContents(), [
-        "#runs",
+        "Runs",
         "Throttling",
         "Requests",
         "Browser",

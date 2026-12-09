@@ -194,6 +194,9 @@ in browser storage; the current sample records reset on reload or with **Reset
 Cross Browser Test (CBT) data**. Example empty and unavailable states use `_state=empty` and
 `_state=error` on Cross Browser Test (CBT) subpages.
 
+The Runs tab groups Number of runs and Enable debug logging under General,
+and Timeout and Filmstrip frame rate under Timing.
+
 Run Test places Viewport and Emulation side by side on the Throttling tab,
 stacking them on narrow screens while retaining the shared advanced-tab height.
 

@@ -4,6 +4,7 @@
   import { page } from '$app/state';
   import AuthFeedback from '@corridora/design-system/components/AuthFeedback.svelte';
   import ButtonGroup from '@corridora/design-system/components/ButtonGroup.svelte';
+  import CheckboxField from '@corridora/design-system/components/CheckboxField.svelte';
   import NumberField from '@corridora/design-system/components/NumberField.svelte';
   import Panel from '@corridora/design-system/components/Panel.svelte';
   import SelectField from '@corridora/design-system/components/SelectField.svelte';
@@ -333,11 +334,22 @@
         </div>
         <TelescopeAdvancedSettings>
           {#snippet runs()}
-            <div class="advanced-fields">
-              <NumberField label="Number of runs" bind:value={runCount} min={1} max={TELESCOPE_MAX_RUN_COUNT} required disabled={busy}/>
-              <NumberField label="Timeout" bind:value={timeout} min={1} max={120} unit="seconds" required disabled={busy}/>
+            <div class="runs-fields">
+              <fieldset>
+                <legend>General</legend>
+                <div class="run-options">
+                  <NumberField label="Number of runs" bind:value={runCount} min={1} max={TELESCOPE_MAX_RUN_COUNT} required disabled={busy}/>
+                  <CheckboxField hintDisplay="tooltip" label="Enable debug logging" bind:checked={captureDraft.debug} disabled={busy} hint="Configuration credentials are excluded from debug logs."/>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>Timing</legend>
+                <div class="run-options">
+                  <NumberField label="Timeout" bind:value={timeout} min={1} max={120} unit="seconds" required disabled={busy}/>
+                  <NumberField hintDisplay="tooltip" label="Filmstrip frame rate" bind:value={captureDraft.frameRate} min={1} max={60} unit="FPS" required disabled={busy}/>
+                </div>
+              </fieldset>
             </div>
-            <TelescopeCaptureControls section="runs" bind:draft={captureDraft} disabled={busy}/>
           {/snippet}
           {#snippet throttling()}
             <div class="throttling-fields">
@@ -425,17 +437,16 @@
 {/if}
 
 <style>
-  form, .options, .fields, .url-fields, .advanced-fields, .throttling-fields, .emulation-fields, .viewport-fields, .progress { display: grid; gap: var(--space-4); }
+  form, .options, .fields, .url-fields, .runs-fields, .run-options, .throttling-fields, .emulation-fields, .viewport-fields, .progress { display: grid; gap: var(--space-4); }
   .fields { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
   .url-fields { gap: var(--space-2); }
   p, ul { color: var(--muted); }
-  .advanced-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
   .legend-help { display: inline-flex; align-items: center; gap: var(--space-2); }
   .viewport-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .throttling-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .runs-fields, .throttling-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .throttling-fields p { margin: 0; }
   fieldset { min-width: 0; margin: 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); }
   .charge-note { margin-bottom: 0; }
   .target { margin: 0; overflow-wrap: anywhere; }
-  @media (max-width: 700px) { .fields, .advanced-fields, .viewport-fields, .throttling-fields { grid-template-columns: 1fr; } }
+  @media (max-width: 700px) { .fields, .runs-fields, .viewport-fields, .throttling-fields { grid-template-columns: 1fr; } }
 </style>

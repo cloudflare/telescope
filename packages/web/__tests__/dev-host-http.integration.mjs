@@ -93,7 +93,22 @@ test('npm dev serves production CBT pages and the editable managed run form', { 
   const url = setup.getByRole('textbox', { name: 'URL', exact: true });
   await url.fill('https://example.com/');
   await page.getByText('Advanced settings', { exact: true }).click();
-  assert.equal(await page.getByRole('tab', { name: '#runs', exact: true }).isVisible(), true);
+  assert.equal(await page.getByRole('tab', { name: 'Runs', exact: true }).isVisible(), true);
+  const runsPanel = page.getByRole('tabpanel', { name: 'Runs', exact: true });
+  const general = runsPanel.getByRole('group', { name: 'General', exact: true });
+  const timing = runsPanel.getByRole('group', { name: 'Timing', exact: true });
+  await general.getByRole('spinbutton', { name: 'Number of runs', exact: true }).fill('2');
+  await general.getByRole('checkbox', { name: 'Enable debug logging', exact: true }).check();
+  await timing.getByRole('spinbutton', { name: 'Timeout', exact: true }).fill('45');
+  await timing.getByRole('spinbutton', { name: 'Filmstrip frame rate', exact: true }).fill('24');
+  assert.equal(await general.getByRole('spinbutton', { name: 'Timeout', exact: true }).count(), 0);
+  assert.equal(await timing.getByRole('checkbox').count(), 0);
+  assert.equal((await general.boundingBox()).y, (await timing.boundingBox()).y);
+  if (process.env.CBT_DEV_SCREENSHOT_DIR) {
+    await mkdir(process.env.CBT_DEV_SCREENSHOT_DIR, { recursive: true });
+    await page.evaluate(() => { document.activeElement?.blur(); });
+    await page.screenshot({ path: join(process.env.CBT_DEV_SCREENSHOT_DIR, 'runs-desktop.png'), fullPage: true });
+  }
   assert.equal(await page.getByRole('tab', { name: 'Scripting (coming soon)', exact: true }).isDisabled(), true);
   await page.getByRole('tab', { name: 'Throttling', exact: true }).click();
   await page.getByRole('group', { name: 'Emulation', exact: true }).waitFor();
@@ -121,13 +136,24 @@ test('npm dev serves production CBT pages and the editable managed run form', { 
   const mobileViewport = await throttlingFieldsets.nth(0).boundingBox();
   const mobileEmulation = await throttlingFieldsets.nth(1).boundingBox();
   assert.ok(mobileEmulation.y >= mobileViewport.y + mobileViewport.height, 'Narrow screens stack the fieldsets.');
+  await page.getByRole('tab', { name: 'Runs', exact: true }).click();
+  assert.ok((await timing.boundingBox()).y >= (await general.boundingBox()).y + (await general.boundingBox()).height);
+  if (process.env.CBT_DEV_SCREENSHOT_DIR)
+    await page.screenshot({ path: join(process.env.CBT_DEV_SCREENSHOT_DIR, 'runs-mobile.png'), fullPage: true });
+  await page.getByRole('tab', { name: 'Throttling', exact: true }).click();
   assert.equal(await page.locator('header.marketing-header').count(), 1);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   if (process.env.CBT_DEV_SCREENSHOT_DIR)
     await page.screenshot({ path: join(process.env.CBT_DEV_SCREENSHOT_DIR, 'run-mobile.png') });
   const submission = page.waitForResponse(response => response.url() === `${origin}/cbt/locations/local/managed-api/runs`);
   await page.getByRole('button', { name: 'Run test', exact: true }).click();
-  assert.equal((await submission).status(), 501);
+  const submissionResponse = await submission;
+  assert.equal(submissionResponse.status(), 501);
+  const submitted = submissionResponse.request().postDataJSON();
+  assert.equal(submitted.runCount, 2);
+  assert.equal(submitted.debug, true);
+  assert.equal(submitted.timeout, 45_000);
+  assert.equal(submitted.frameRate, 24);
   await page.getByText('Local development uses fixture data. Browser tests are not executed or submitted to production.', { exact: true }).waitFor();
   assert.equal((await page.goto(`${origin}/cbt/results`)).status(), 200);
   assert.equal(await page.locator('.page-heading').count(), 0);
