@@ -1,16 +1,16 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
-  import Panel from '@corridora/design-system/components/Panel.svelte';
-  let { charge, count = 1, workspaceName = 'Personal', error = '', actions }: {
+  import SubPanel from '@corridora/design-system/components/SubPanel.svelte';
+  let { charge, count = 1, workspaceName = 'Personal', error = '' }: {
     charge: { tests: number; repeatViews: number; navigations: number; audits?: number; total: number };
     count?: number;
     workspaceName?: string;
     error?: string;
-    actions?: Snippet;
   } = $props();
+  let expanded = $state(false);
+  $effect(() => { if (error) expanded = true; });
 </script>
 
-<Panel title="Run charge" {actions} subtitle={`When queued, the test reserves these units from the daily and monthly limits for ${workspaceName}, even if a step fails or is skipped.`}>
+<SubPanel title="Run charges" collapsible bind:expanded subtitle={`When queued, the test reserves these units from the daily and monthly limits for ${workspaceName}, even if a step fails or is skipped.`}>
   {#if error}<p role="status">{error}</p>
   {:else}
     <dl class="charge-breakdown" aria-live="polite">
@@ -21,7 +21,7 @@
       <div><dt>Total run units</dt><dd>{charge.total * count}</dd></div>
     </dl>
   {/if}
-</Panel>
+</SubPanel>
 
 <style>
   .charge-breakdown { display: grid; gap: var(--space-3); margin: 0; }

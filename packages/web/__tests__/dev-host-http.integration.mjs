@@ -92,6 +92,18 @@ test('npm dev serves production CBT pages and the editable managed run form', { 
   await page.waitForFunction(() => document.querySelector('[aria-label="Tests remaining"] dd')?.textContent === '100');
   const url = setup.getByRole('textbox', { name: 'URL', exact: true });
   await url.fill('https://example.com/');
+  const chargePanel = setup.getByRole('region', { name: 'Run charges', exact: true });
+  const chargeExpand = chargePanel.getByRole('button', { name: 'Expand Run charges', exact: true });
+  assert.equal(await chargeExpand.getAttribute('aria-expanded'), 'false');
+  assert.equal(await chargePanel.locator('.charge-breakdown').isVisible(), false);
+  assert.equal(await chargePanel.evaluate(panel => panel.closest('.options').lastElementChild === panel.closest('.sub-panel-disclosure')), true);
+  const extraBounds = await setup.getByRole('group', { name: 'Extra', exact: true }).boundingBox();
+  const submitBounds = await setup.getByRole('button', { name: 'Run test', exact: true }).boundingBox();
+  assert.ok(Math.abs(extraBounds.width - submitBounds.width) < 1);
+  assert.ok(submitBounds.y >= extraBounds.y + extraBounds.height);
+  await chargeExpand.click();
+  assert.equal(await chargePanel.locator('.charge-breakdown').isVisible(), true);
+  await chargePanel.getByRole('button', { name: 'Collapse Run charges', exact: true }).click();
   await page.getByText('Advanced settings', { exact: true }).click();
   assert.equal(await page.getByRole('tab', { name: 'Runs', exact: true }).isVisible(), true);
   const runsPanel = page.getByRole('tabpanel', { name: 'Runs', exact: true });

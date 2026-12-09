@@ -194,6 +194,10 @@ in browser storage; the current sample records reset on reload or with **Reset
 Cross Browser Test (CBT) data**. Example empty and unavailable states use `_state=empty` and
 `_state=error` on Cross Browser Test (CBT) subpages.
 
+Run charges is the last subpanel inside Test setup and starts collapsed; invalid
+charge settings expand it to show the error. Run test spans the width of the Extra
+fieldset directly beneath it.
+
 The Runs tab groups Number of runs and Enable debug logging under General,
 and Timeout and Filmstrip frame rate under Timing.
 

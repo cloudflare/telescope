@@ -328,6 +328,12 @@
             <TextField label="URL" type="url" bind:value={target} maxlength={2048}
               placeholder="https://example.com/" required disabled={busy}/>
             <TelescopeRunChecks bind:lighthouse bind:repeatView bind:publicResult disabled={busy}/>
+            <div class="run-submit-action">
+              <ButtonGroup label="Test run" align="start">
+                <button type="submit" disabled={busy || !browserAvailable || !validCount || !validScript || !!captureSettingsError || !bulkValid || !extended.options}
+                  data-tone="primary">{busy ? 'Scheduling…' : 'Run test'}</button>
+              </ButtonGroup>
+            </div>
           </div>
           <SelectField label="Browser" bind:value={browser} options={browsers} required disabled={busy || !browsers.length}/>
           <TextField label="Test name" bind:value={name} maxlength={120} placeholder="Optional" disabled={busy}/>
@@ -379,21 +385,14 @@
           {/snippet}
           {#snippet bulk()}<TelescopeBulkOptions bind:value={bulkText} disabled={busy}/>{/snippet}
         </TelescopeAdvancedSettings>
+        {#if captureSettingsError}<p class="charge-note" role="status">{captureSettingsError}</p>{/if}
+        {#if extended.error}<AuthFeedback message={extended.error} tone="error"/>{/if}
+        <TelescopeRunCharge {charge} count={bulkCount} {workspaceName}
+          error={!bulkValid ? 'Use up to 20 total runs across all URLs and repetitions.'
+            : !validCount ? `Enter a number of runs from 1 to ${TELESCOPE_MAX_RUN_COUNT} to see the charge.`
+            : !validScript ? 'Correct the scripted steps to see the run charge.' : ''}/>
       </div>
     </Panel>
-    {#if captureSettingsError}<p class="charge-note" role="status">{captureSettingsError}</p>{/if}
-    {#if extended.error}<AuthFeedback message={extended.error} tone="error"/>{/if}
-    <TelescopeRunCharge {charge} count={bulkCount} {workspaceName}
-      error={!bulkValid ? 'Use up to 20 total runs across all URLs and repetitions.'
-        : !validCount ? `Enter a number of runs from 1 to ${TELESCOPE_MAX_RUN_COUNT} to see the charge.`
-        : !validScript ? 'Correct the scripted steps to see the run charge.' : ''}>
-      {#snippet actions()}
-        <ButtonGroup label="Test run" align="start">
-          <button type="submit" disabled={busy || !browserAvailable || !validCount || !validScript || !!captureSettingsError || !bulkValid || !extended.options}
-            data-tone="primary">{busy ? 'Scheduling…' : 'Run test'}</button>
-        </ButtonGroup>
-      {/snippet}
-    </TelescopeRunCharge>
   </form>
 {:else}
   {@const savedHref = run && !groupedRuns.length ? savedResultHref(run) : undefined}
@@ -446,6 +445,7 @@
   .runs-fields, .throttling-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .throttling-fields p { margin: 0; }
   fieldset { min-width: 0; margin: 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); }
+  .run-submit-action :global(button) { width: 100%; }
   .charge-note { margin-bottom: 0; }
   .target { margin: 0; overflow-wrap: anywhere; }
   @media (max-width: 700px) { .fields, .runs-fields, .viewport-fields, .throttling-fields { grid-template-columns: 1fr; } }

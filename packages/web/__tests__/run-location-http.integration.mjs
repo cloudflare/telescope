@@ -546,7 +546,9 @@ test("run repetitions and extras use the selected workspace allowance", {
   await page.getByRole("checkbox", { name: "Repeat view", exact: true }).check();
   await page.getByRole("checkbox", { name: "Run Lighthouse audit", exact: true }).check();
   await page.getByText("Advanced settings", { exact: true }).click();
-  const charge = page.getByRole("region", { name: "Run charge" });
+  const charge = page.getByRole("region", { name: "Run charges" });
+  assert.equal(await charge.getByRole("button", { name: "Expand Run charges", exact: true }).getAttribute("aria-expanded"), "false");
+  await charge.getByRole("button", { name: "Expand Run charges", exact: true }).click();
   assert.deepEqual(await charge.locator("dd").allTextContents(), ["1", "1", "0", "1", "3"]);
   await page.getByRole("spinbutton", { name: "Number of runs" }).fill("2");
   assert.deepEqual(await charge.locator("dd").allTextContents(), ["2", "2", "0", "1", "5"]);
@@ -1259,18 +1261,23 @@ test("managed operator location requires an administrator and follows capture pu
         () => document.querySelector('[aria-label="Tests remaining"] dd')?.textContent === "93",
       );
       assert.deepEqual(await allowance.locator("dd").allTextContents(), ["93", "935"]);
-      const charge = page.getByRole("region", { name: "Run charge" });
-      assert.deepEqual(await charge.locator("dd").allTextContents(), ["1", "0", "0", "0", "1"]);
-      const start = page.getByRole("button", { name: "Run test", exact: true });
-      assert.equal(
-        await charge.locator(":scope > header").getByRole("button", { name: "Run test", exact: true }).count(),
-        1,
-      );
-      assert.equal(await charge.evaluate((panel) => panel.classList.contains("panel")), true);
       const setup = page.getByRole("region", { name: "Test setup", exact: true });
-      assert.equal(await setup.getByRole("region", { name: "Run charge", exact: true }).count(), 0);
-      const setupBox = await setup.boundingBox();
-      assert.ok((await charge.boundingBox()).y >= setupBox.y + setupBox.height);
+      const charge = setup.getByRole("region", { name: "Run charges", exact: true });
+      const expandCharge = charge.getByRole("button", { name: "Expand Run charges", exact: true });
+      assert.equal(await expandCharge.getAttribute("aria-expanded"), "false");
+      assert.equal(await charge.locator(".charge-breakdown").isVisible(), false);
+      assert.equal(await charge.evaluate(panel => panel.classList.contains("sub-panel")), true);
+      assert.equal(await charge.evaluate(panel => panel.closest('.options').lastElementChild === panel.closest('.sub-panel-disclosure')), true);
+      const start = setup.getByRole("button", { name: "Run test", exact: true });
+      assert.equal(await charge.getByRole("button", { name: "Run test", exact: true }).count(), 0);
+      const extras = setup.getByRole("group", { name: "Extra", exact: true });
+      const extrasBox = await extras.boundingBox();
+      const startBox = await start.boundingBox();
+      assert.ok(Math.abs(startBox.width - extrasBox.width) < 1);
+      assert.ok(startBox.y >= extrasBox.y + extrasBox.height);
+      assert.equal(await start.evaluate(button => button.closest('.run-submit-action').previousElementSibling.tagName), 'FIELDSET');
+      await expandCharge.click();
+      assert.deepEqual(await charge.locator("dd").allTextContents(), ["1", "0", "0", "0", "1"]);
       const runs = page.getByRole("tabpanel", { name: "Runs", exact: true });
       const throttling = page.getByRole("tabpanel", { name: "Throttling", exact: true });
       const scripting = page.getByRole("tabpanel", { name: "Scripting", exact: true });
@@ -1297,7 +1304,6 @@ test("managed operator location requires an administrator and follows capture pu
           .then((labels) => labels.map((label) => label.trim())),
         ["Run Lighthouse audit", "Repeat view", "Make test public"],
       );
-      const extras = page.getByRole("group", { name: "Extra", exact: true });
       assert.equal(await extras.getByRole("checkbox").count(), 3);
       const helpText = [
         ["Run Lighthouse audit", "One additional run unit per submitted test group. Audits the starting page separately in Chromium with a desktop preset and simulated throttling."],
