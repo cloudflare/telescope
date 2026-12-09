@@ -12,19 +12,36 @@ The UI uses Corridora's typography, theme tokens, forms, tables, metric cards,
 and the shared HAR waterfall. Source paths and APIs that retain the Telescope
 name identify the existing integration contracts.
 
-From the repository root, install released dependencies and start development:
+Start development from `packages/web` with `npm run dev`, or from the repository
+root with `npm run dev -w packages/web`. Open `http://127.0.0.1:5173/cbt`.
+The dev host serves the same central CBT landing, location selector, and results
+components as the live site from the sibling `app.corridora/src/web/dash` checkout.
+It mounts this package's current managed Run Test form at
+`/cbt/locations/local/run`, with normal Vite hot reload. `/cbt/run` redirects there.
+
+Install dependencies in both applications first:
 
 ```sh
 npm ci --ignore-scripts
-npm run build -w packages/waterfall
+npm ci --prefix ../app.corridora/src/web/dash
 npm run dev -w packages/web
 ```
 
-Open `http://localhost:5173/cbt`. The app root redirects to `/cbt`;
-`/preview` lists the workspace pages and resource-state examples. Its **Test run
-result** entry opens `/preview/cbt/result`, a single completed sample run
-with all report tabs. This local design example uses illustrative data. The
-public hosted demo opens the Corridora demo dashboard. [CBT demo](https://app.corridora.ai/cbt/demo)
+Set `CBT_DASHBOARD_PATH` to the dashboard directory if the checkout is elsewhere.
+`npm run dev -- --port 5180` selects another local port; `--open` opens the site.
+Node and OpenSSL are required. Both Vite servers and the fixture API listen only
+on loopback. The API uses a temporary local certificate trusted only by the dev
+processes. The dev host supplies a local developer identity, empty saved history,
+and sample quota. Submissions show an explicit fixture message; no browser tests
+are executed or submitted to production. Stopping the command stops its child
+servers and removes the temporary certificate.
+
+`npm run dev:standalone` retains the isolated app and legacy design preview for
+controller/auth integration work. Its `/preview/cbt/result` route renders one
+synthetic report without a browser runner. Use production configuration with
+this standalone command when working against a local controller.
+Run `npm run test:dev:routes -w packages/web` to check the combined development
+host in Chrome, including page navigation, assets, field help, and fixture isolation.
 
 Build and run the production app:
 

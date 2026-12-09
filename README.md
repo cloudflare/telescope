@@ -20,9 +20,12 @@ Run `npm test -w packages/waterfall`, `npm test -w packages/telescope`, and
 mounted location HTTP checks. For the optional browser RUM check, supply a
 trusted prebuilt RUM bundle as `CBT_TEST_RUM_BUNDLE`.
 
-Open the UI with `npm run dev -w packages/web`, or start the built Node bundle
-with `npm start -w packages/web`. The `/preview/cbt/result` route renders a
-synthetic report without credentials or a browser runner.
+Open the live-site development interface with `npm run dev -w packages/web`. It
+uses the sibling Corridora dashboard for central CBT pages and this package for
+the managed Run Test form, with isolated local fixture data. See the [web guide](packages/web/README.md)
+for setup. `npm run dev:standalone -w packages/web` retains the isolated app and
+`/preview/cbt/result` synthetic report. Start the built Node bundle with
+`npm start -w packages/web`.
 
 ## Release and deploy
 
