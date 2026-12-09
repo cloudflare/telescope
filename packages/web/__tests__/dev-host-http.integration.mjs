@@ -63,6 +63,8 @@ test('npm dev serves production CBT pages and the editable managed run form', { 
   });
   const page = await context.newPage();
   const errors = [];
+  const demoSignIns = [];
+  page.on('request', request => { if (request.url().includes('/auth-api/demo-login')) demoSignIns.push(request.url()); });
   page.on('pageerror', error => errors.push(error.message));
   const failedScripts = [];
   page.on('response', response => {
@@ -116,6 +118,10 @@ test('npm dev serves production CBT pages and the editable managed run form', { 
   await page.getByText('Local development uses fixture data. Browser tests are not executed or submitted to production.', { exact: true }).waitFor();
   assert.equal((await page.goto(`${origin}/cbt/results`)).status(), 200);
   assert.equal(await page.getByText('Design preview', { exact: true }).count(), 0);
+  assert.equal((await page.goto(`${origin}/cbt/demo`)).status(), 200);
+  await page.getByRole('heading', { name: 'Cross-browser testing demo', exact: true }).waitFor();
+  assert.equal(await page.locator('[name="turnstile_token"], .cf-turnstile').count(), 0);
+  assert.deepEqual(demoSignIns, [], 'The existing developer account should not sign in again to view the demo.');
   assert.deepEqual(failedScripts, []);
   assert.deepEqual(errors, []);
 });

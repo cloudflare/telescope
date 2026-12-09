@@ -39,7 +39,7 @@ const server = await createServer({
         // hooks still authenticate it through the isolated local API normally.
         if (path.startsWith('/cbt') || path.startsWith('/api/cbt/')) {
           const cookies = (request.headers.cookie ?? '').split(';').filter(cookie => !cookie.trim().startsWith('corridora_session='));
-          cookies.push(`corridora_session=${DEVELOPMENT_SESSION}${path === '/cbt/demo' ? '-demo' : ''}`);
+          cookies.push(`corridora_session=${DEVELOPMENT_SESSION}`);
           request.headers.cookie = cookies.filter(Boolean).join('; ');
         }
         next();
