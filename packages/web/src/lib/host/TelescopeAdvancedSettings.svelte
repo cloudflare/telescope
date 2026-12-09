@@ -15,7 +15,7 @@
 
   const idPrefix = $props.id();
   const tabs = $derived([
-    { id: 'runs', label: '# runs', content: runs, disabled: false },
+    { id: 'runs', label: '#runs', content: runs, disabled: false },
     { id: 'throttling', label: 'Throttling', content: throttling, disabled: false },
     ...(requests ? [{ id: 'requests', label: 'Requests', content: requests, disabled: false }] : []),
     ...(browser ? [{ id: 'browser', label: 'Browser', content: browser, disabled: false }] : []),
