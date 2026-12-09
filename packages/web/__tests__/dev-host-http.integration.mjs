@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { test } from 'node:test';
 import { chromium } from 'playwright';
-import { DEVELOPMENT_REPORT } from '../scripts/dev-fixtures.mjs';
+import { DEVELOPMENT_REPORT, DEVELOPMENT_JOURNEY } from '../scripts/dev-fixtures.mjs';
 
 async function runLauncher(port) {
   const child = spawn(process.execPath, ['scripts/dev.mjs', '--port', String(port)], {
@@ -208,6 +208,65 @@ test('npm dev serves production CBT pages and the editable managed run form', { 
   assert.equal(await sharing.getByRole('button', { name: 'Make public', exact: true }).count(), 0);
   assert.equal(visibilityRequests.length, 2, 'An already-public report must not request another visibility change.');
   await sharing.getByRole('button', { name: 'Close', exact: true }).click();
+  const artifactRequests = [];
+  page.on('request', request => { if (request.url().includes(`${DEVELOPMENT_JOURNEY}/artifacts/`)) artifactRequests.push(new URL(request.url()).pathname); });
+  assert.equal((await page.goto(`${origin}/cbt/results/${DEVELOPMENT_JOURNEY}?view=owner`)).status(), 200);
+  await page.waitForLoadState('networkidle');
+  const journey = page.locator('section.panel').filter({ has: page.getByRole('heading', { name: 'First and repeat views', exact: true }) });
+  await journey.waitFor();
+  const cards = journey.locator('.journey-step');
+  assert.equal(await cards.count(), 2);
+  assert.equal(await cards.nth(0).locator('time').getAttribute('datetime'), '2026-12-08T12:00:00.000Z');
+  assert.equal(await cards.nth(1).locator('time').getAttribute('datetime'), '2026-12-08T12:00:03.000Z');
+  assert.match(await cards.nth(1).locator('time').textContent(), /12:00:03/);
+  for (const card of await cards.all()) assert.match(await card.textContent(), /chromium 142/);
+  assert.equal(await cards.nth(0).locator('.step-url').textContent(), 'https://example.test/first');
+  assert.equal(await cards.nth(1).locator('.step-url').textContent(), 'https://example.test/repeat');
+  const reportTabs = page.getByRole('tablist', { name: 'Performance report', exact: true });
+  const initialTabs = await reportTabs.boundingBox();
+  const tabContent = page.locator('.report-tab-content');
+  const initialHeight = (await tabContent.boundingBox()).height;
+  const baselineRequests = artifactRequests.length;
+  for (const name of ['Insights', 'All Metrics', 'Waterfall', 'Summary']) {
+    await reportTabs.getByRole('tab', { name, exact: true }).click();
+    await page.waitForLoadState('networkidle');
+    assert.equal((await reportTabs.boundingBox()).y, initialTabs.y, `The selector must stay above ${name}.`);
+    assert.equal((await tabContent.boundingBox()).height, initialHeight, `${name} must keep the shared content height.`);
+    await journey.getByRole('heading', { name: 'First and repeat views', exact: true }).waitFor();
+  }
+  assert.equal(artifactRequests.length, baselineRequests, 'Changing tabs must reuse saved artifacts.');
+  await reportTabs.getByRole('tab', { name: 'Insights', exact: true }).click();
+  await page.getByText('111 observed bytes · 1/1 requests with transfer sizes.', { exact: true }).waitFor();
+  let releaseRepeat;
+  const repeatGate = new Promise(resolve => { releaseRepeat = resolve; });
+  await page.route(`**/${DEVELOPMENT_JOURNEY}/artifacts/steps/0002/metrics.json`, async route => { await repeatGate; await route.continue(); });
+  await journey.getByRole('link', { name: '2. Repeat view', exact: true }).click();
+  await page.waitForURL(url => url.searchParams.get('step') === '0002');
+  await page.locator('.navigation-progress .progress-track').waitFor();
+  await journey.getByRole('heading', { name: 'First and repeat views', exact: true }).waitFor();
+  assert.equal((await reportTabs.boundingBox()).y, initialTabs.y);
+  assert.equal((await tabContent.boundingBox()).height, initialHeight);
+  assert.equal(await page.getByRole('heading', { name: /Loading.*artifacts/i }).count(), 0);
+  releaseRepeat();
+  await page.getByText('222 observed bytes · 1/1 requests with transfer sizes.', { exact: true }).waitFor();
+  await page.waitForLoadState('networkidle');
+  await journey.getByRole('link', { name: '1. First view', exact: true }).click();
+  await page.getByText('111 observed bytes · 1/1 requests with transfer sizes.', { exact: true }).waitFor();
+  await page.waitForLoadState('networkidle');
+  for (const count of Object.values(artifactRequests.reduce((counts, path) => ({ ...counts, [path]: (counts[path] ?? 0) + 1 }), {})))
+    assert.equal(count, 1, 'Each successfully loaded artifact must be requested once per report.');
+  if (process.env.CBT_DEV_SCREENSHOT_DIR)
+    await page.screenshot({ path: join(process.env.CBT_DEV_SCREENSHOT_DIR, 'report-journey-desktop.png'), fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  const mobileTabs = await reportTabs.boundingBox();
+  for (const name of ['Summary', 'Insights']) {
+    await reportTabs.getByRole('tab', { name, exact: true }).click();
+    await page.waitForLoadState('networkidle');
+    assert.equal((await reportTabs.boundingBox()).y, mobileTabs.y);
+  }
+  if (process.env.CBT_DEV_SCREENSHOT_DIR)
+    await page.screenshot({ path: join(process.env.CBT_DEV_SCREENSHOT_DIR, 'report-journey-mobile.png'), fullPage: true });
   assert.equal((await page.goto(`${origin}/cbt/demo`)).status(), 200);
   await page.getByRole('heading', { name: 'Cross-browser testing demo', exact: true }).waitFor();
   assert.equal(await page.locator('[name="turnstile_token"], .cf-turnstile').count(), 0);

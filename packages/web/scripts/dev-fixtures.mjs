@@ -9,6 +9,7 @@ const profiles = Object.entries(devices).map(([name, device]) => ({
   width: device.viewport.width, height: device.viewport.height, isMobile: device.isMobile,
 }));
 const sharedReports = new Set();
+export const DEVELOPMENT_JOURNEY = '2026_12_08_12_00_00_00000000-0000-4000-8000-000000000902';
 export const DEVELOPMENT_REPORT = '2026_12_08_12_00_00_00000000-0000-4000-8000-000000000901';
 
 /** Local data for the production page components; never relays to a live service. */
@@ -39,6 +40,33 @@ export function developmentApi(request, response) {
     } });
   }
   if (process.env.CBT_DEV_HISTORY_FIXTURES === 'true') {
+    const journeyPath = `/web/api/v1/cbt/tests/${DEVELOPMENT_JOURNEY}`;
+    const steps = ['First view', 'Repeat view'].map((name, index) => ({
+      id: `000${index + 1}`, order: index, name, kind: 'navigation', status: 'passed',
+      artifactBase: `steps/000${index + 1}`, metricScope: 'navigation', startOffsetMs: index * 3000, durationMs: 2000,
+      startingUrl: `https://example.test/${index ? 'repeat' : 'first'}`, endingUrl: `https://example.test/${index ? 'repeat' : 'first'}`,
+    }));
+    const metrics = { lcp: 1250, cls: 0, fcp: 850, ttfb: 150, load: 1600 };
+    const summaryFor = bytes => ({ version: 1, provenance: 'native', scope: 'navigation', availability: 'partial', metrics,
+      definitions: { cls: 'session-window', ttfb: 'navigation-to-response-start', load: 'navigation-to-load-end', transferBytes: 'har-observed-transfer' },
+      insights: { carbon: { status: 'ready', gramsCO2e: bytes / 10000, transferBytes: bytes, knownRequests: 1, totalRequests: 1,
+        model: 'swd-v4', library: '@tgwf/co2@0.19.0', assumptions: 'global-average-grid; green-hosting-unverified; observed-transfer' } } });
+    const files = ['scenario.json', 'pageload.har', ...steps.flatMap(step => [`${step.artifactBase}/metrics.json`, `${step.artifactBase}/pageload.har`])];
+    if (path === journeyPath) return json({ userId: DEVELOPMENT_USER, result: {
+      id: DEVELOPMENT_JOURNEY, name: 'Local repeat view review', description: '', url: 'https://example.test/first',
+      capturedAt: '2026-12-08T12:00:00Z', browser: 'chromium', browserVersion: '142', agent: 'Local development',
+      viewport: '1440 × 900', network: 'Unthrottled', timeout: 30000, advanced: {}, source: 'agent',
+      screenshot: null, hasVideo: false, sample: false, metrics, traceId: null, visibilityRevision: 0,
+      summary: summaryFor(999), stepSummaries: { '0001': summaryFor(111), '0002': summaryFor(222) },
+      artifactSource: { baseUrl: journeyPath + '/artifacts/', files },
+    } });
+    const filename = path.startsWith(journeyPath + '/artifacts/') ? path.slice((journeyPath + '/artifacts/').length) : null;
+    if (files.includes(filename)) {
+      if (filename === 'scenario.json') return json({ schemaVersion: 1, name: 'First and repeat views', status: 'passed',
+        startedAt: '2026-12-08T12:00:00Z', durationMs: 6000, steps });
+      if (filename.endsWith('.har')) return json({ log: { version: '1.2', creator: { name: 'Local fixture', version: '1' }, browser: { name: 'Chromium', version: '142' }, entries: [], pages: [] } });
+      return json({});
+    }
     const reportPath = `/web/api/v1/cbt/tests/${DEVELOPMENT_REPORT}`;
     const publicPath = `/web/api/v1/cbt/public/tests/${DEVELOPMENT_REPORT}`;
     if (path === reportPath + '/visibility' && request.method === 'PATCH') {
