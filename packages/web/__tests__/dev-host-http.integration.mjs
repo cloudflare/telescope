@@ -92,8 +92,8 @@ test('npm dev serves production CBT pages and the editable managed run form', { 
   await page.waitForFunction(() => document.querySelector('[aria-label="Tests remaining"] dd')?.textContent === '100');
   const url = setup.getByRole('textbox', { name: 'URL', exact: true });
   await url.fill('https://example.com/');
-  const chargePanel = setup.getByRole('region', { name: 'Run charges', exact: true });
-  const chargeExpand = chargePanel.getByRole('button', { name: 'Expand Run charges', exact: true });
+  const chargePanel = setup.getByRole('region', { name: /^Run count breakdown/ });
+  const chargeExpand = chargePanel.getByRole('button', { name: /^Expand Run count breakdown/ });
   assert.equal(await chargeExpand.getAttribute('aria-expanded'), 'false');
   assert.equal(await chargePanel.locator('.charge-breakdown').isVisible(), false);
   assert.equal(await chargePanel.evaluate(panel => panel.closest('.options').lastElementChild === panel.closest('.sub-panel-disclosure')), true);
@@ -103,8 +103,8 @@ test('npm dev serves production CBT pages and the editable managed run form', { 
   assert.ok(submitBounds.y >= extraBounds.y + extraBounds.height);
   await chargeExpand.click();
   assert.equal(await chargePanel.locator('.charge-breakdown').isVisible(), true);
-  await chargePanel.getByRole('button', { name: 'Collapse Run charges', exact: true }).click();
-  await page.getByText('Advanced settings', { exact: true }).click();
+  await chargePanel.getByRole('button', { name: /^Collapse Run count breakdown/ }).click();
+  await page.getByRole('button', { name: 'Expand Advanced settings', exact: true }).click();
   assert.equal(await page.getByRole('tab', { name: 'Runs', exact: true }).isVisible(), true);
   const runsPanel = page.getByRole('tabpanel', { name: 'Runs', exact: true });
   const general = runsPanel.getByRole('group', { name: 'General', exact: true });
@@ -115,7 +115,7 @@ test('npm dev serves production CBT pages and the editable managed run form', { 
   await timing.getByRole('spinbutton', { name: 'Filmstrip frame rate', exact: true }).fill('24');
   assert.equal(await general.getByRole('spinbutton', { name: 'Timeout', exact: true }).count(), 0);
   assert.equal(await timing.getByRole('checkbox').count(), 0);
-  assert.equal((await general.boundingBox()).y, (await timing.boundingBox()).y);
+  assert.ok((await timing.boundingBox()).y >= (await general.boundingBox()).y + (await general.boundingBox()).height);
   if (process.env.CBT_DEV_SCREENSHOT_DIR) {
     await mkdir(process.env.CBT_DEV_SCREENSHOT_DIR, { recursive: true });
     await page.evaluate(() => { document.activeElement?.blur(); });
@@ -127,8 +127,7 @@ test('npm dev serves production CBT pages and the editable managed run form', { 
   const throttlingFieldsets = page.locator('.throttling-fields > fieldset');
   const viewportBounds = await throttlingFieldsets.nth(0).boundingBox();
   const emulationBounds = await throttlingFieldsets.nth(1).boundingBox();
-  assert.equal(viewportBounds.y, emulationBounds.y, 'Viewport and Emulation align in one row.');
-  assert.ok(viewportBounds.x + viewportBounds.width <= emulationBounds.x);
+  assert.ok(emulationBounds.y >= viewportBounds.y + viewportBounds.height, 'Advanced fieldsets stack vertically.');
   const settingsHeight = (await page.locator('.advanced-settings').boundingBox()).height;
   await page.getByRole('tab', { name: 'Browser', exact: true }).click();
   assert.equal((await page.locator('.advanced-settings').boundingBox()).height, settingsHeight);
@@ -254,11 +253,12 @@ test('npm dev serves production CBT pages and the editable managed run form', { 
   await page.waitForURL(url => url.searchParams.get('from') === '30m');
   assert.equal(new URL(page.url()).searchParams.has('run_offset'), false);
   assert.equal(new URL(page.url()).searchParams.get('url'), 'target.example');
-  await page.getByRole('combobox', { name: 'Status', exact: true }).click();
-  await page.getByRole('option', { name: 'Scheduled', exact: true }).click();
-  await page.getByRole('button', { name: 'Apply filters', exact: true }).click();
-  await page.waitForURL(url => url.searchParams.get('tab') === 'pending' && url.searchParams.get('status') === 'scheduled');
-  await page.getByRole('tabpanel', { name: 'Pending (26)', exact: true }).getByRole('table').waitFor();
+  assert.equal(await page.getByRole('combobox', { name: 'Status', exact: true }).count(), 0);
+  await page.getByRole('button', { name: 'Remove Test filter', exact: true }).click();
+  await page.waitForURL(url => !url.searchParams.has('url') && url.searchParams.get('tab') === 'failed');
+  await resultTabs.getByRole('tab', { name: /^Pending / }).click();
+  await page.waitForURL(url => url.searchParams.get('tab') === 'pending');
+  await page.getByRole('tabpanel', { name: /^Pending / }).getByRole('table').waitFor();
   if (process.env.CBT_DEV_SCREENSHOT_DIR)
     await page.screenshot({ path: join(process.env.CBT_DEV_SCREENSHOT_DIR, 'results-desktop.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });

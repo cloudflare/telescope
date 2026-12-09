@@ -172,7 +172,13 @@ CBT owns its page compositions in `(app)/`. SvelteKit route adapters in
 styles, and fonts from the installed `@corridora/design-system` library. CBT panel
 headers use `var(--dashboard-blue-wash)` through the shared `--panel-header-bg` token.
 
-The CBT home lede uses `static/cbt/request-waterfall.png`, a screenshot of the
+The CBT home lede owns its composition in `(app)/product/marketing/CbtProduct.svelte`.
+Corporate and the dashboard consume that source through `$cbt-marketing`, rather
+than maintaining separate compositions. CBT also owns `CbtFeatures.svelte`,
+`CbtPlans.svelte`, comparison data, and public plan metadata in that directory.
+Corporate imports those components for its CBT routes. Edit product details in
+CBT first; corporate supplies only its routing and host links. The waterfall image is imported from
+`(app)/product/marketing/request-waterfall.png` and bundled by each host. It shows the
 shared waterfall renderer populated with an actual Chromium 149 page load of
 `https://app.corridora.ai/cbt` captured December 8, 2026. The image shows the first
 requests from that 55-request capture; it is not a performance benchmark.

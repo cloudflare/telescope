@@ -545,10 +545,10 @@ test("run repetitions and extras use the selected workspace allowance", {
   await page.getByRole("textbox", { name: "URL", exact: true }).fill(run.url);
   await page.getByRole("checkbox", { name: "Repeat view", exact: true }).check();
   await page.getByRole("checkbox", { name: "Run Lighthouse audit", exact: true }).check();
-  await page.getByText("Advanced settings", { exact: true }).click();
-  const charge = page.getByRole("region", { name: "Run charges" });
-  assert.equal(await charge.getByRole("button", { name: "Expand Run charges", exact: true }).getAttribute("aria-expanded"), "false");
-  await charge.getByRole("button", { name: "Expand Run charges", exact: true }).click();
+  await page.getByRole("button", { name: /^(Expand|Collapse) Advanced settings$/, exact: true }).click();
+  const charge = page.getByRole("region", { name: /^Run count breakdown/ });
+  assert.equal(await charge.getByRole("button", { name: /^Expand Run count breakdown/ }).getAttribute("aria-expanded"), "false");
+  await charge.getByRole("button", { name: /^Expand Run count breakdown/ }).click();
   assert.deepEqual(await charge.locator("dd").allTextContents(), ["1", "1", "0", "1", "3"]);
   await page.getByRole("spinbutton", { name: "Number of runs" }).fill("2");
   assert.deepEqual(await charge.locator("dd").allTextContents(), ["2", "2", "0", "1", "5"]);
@@ -1064,7 +1064,7 @@ test("a signed-in retry keeps the same request ID and links to the saved result"
   await chooseEssentialOnly(page);
   const button = page.getByRole("button", { name: "Run test", exact: true });
   await page.getByRole("textbox", { name: "URL", exact: true }).fill(run.url);
-  const advanced = page.getByText("Advanced settings", { exact: true });
+  const advanced = page.getByRole("button", { name: /^(Expand|Collapse) Advanced settings$/, exact: true });
   await advanced.click();
   await page.getByRole("tab", { name: "Throttling", exact: true }).click();
   const cpu = page.getByRole("spinbutton", { name: "CPU slowdown" });
@@ -1262,8 +1262,8 @@ test("managed operator location requires an administrator and follows capture pu
       );
       assert.deepEqual(await allowance.locator("dd").allTextContents(), ["93", "935"]);
       const setup = page.getByRole("region", { name: "Test setup", exact: true });
-      const charge = setup.getByRole("region", { name: "Run charges", exact: true });
-      const expandCharge = charge.getByRole("button", { name: "Expand Run charges", exact: true });
+      const charge = setup.getByRole("region", { name: /^Run count breakdown/ });
+      const expandCharge = charge.getByRole("button", { name: /^Expand Run count breakdown/ });
       assert.equal(await expandCharge.getAttribute("aria-expanded"), "false");
       assert.equal(await charge.locator(".charge-breakdown").isVisible(), false);
       assert.equal(await charge.evaluate(panel => panel.classList.contains("sub-panel")), true);
@@ -1281,13 +1281,13 @@ test("managed operator location requires an administrator and follows capture pu
       const runs = page.getByRole("tabpanel", { name: "Runs", exact: true });
       const throttling = page.getByRole("tabpanel", { name: "Throttling", exact: true });
       const scripting = page.getByRole("tabpanel", { name: "Scripting", exact: true });
-      const summary = page.getByText("Advanced settings", { exact: true });
-      const advanced = page.locator("details").filter({ has: summary });
+      const summary = page.getByRole("button", { name: /^(Expand|Collapse) Advanced settings$/, exact: true });
+      const advanced = page.locator(".advanced-settings");
       const tabs = advanced.getByRole("tablist", { name: "Advanced settings", exact: true });
       const runsTab = tabs.getByRole("tab", { name: "Runs", exact: true });
       const throttlingTab = tabs.getByRole("tab", { name: "Throttling", exact: true });
       const scriptingTab = tabs.getByRole("tab", { name: "Scripting (coming soon)", exact: true });
-      assert.equal(await advanced.getAttribute("open"), null);
+      assert.equal(await summary.getAttribute("aria-expanded"), "false");
       assert.equal(
         await page.getByRole("combobox", { name: "Browser", exact: true }).isVisible(),
         true,
@@ -1404,7 +1404,7 @@ test("managed operator location requires an administrator and follows capture pu
       assert.equal(await throttlingTab.getAttribute("aria-selected"), "true");
       assert.equal(await timeout.isVisible(), false);
       await summary.click();
-      assert.equal(await advanced.getAttribute("open"), null);
+      assert.equal(await summary.getAttribute("aria-expanded"), "false");
       await start.click();
       await timeout.waitFor({ state: "visible" });
       assert.equal(await runsTab.getAttribute("aria-selected"), "true");
