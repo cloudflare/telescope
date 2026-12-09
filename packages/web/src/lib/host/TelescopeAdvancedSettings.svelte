@@ -2,6 +2,7 @@
   import { flushSync } from 'svelte';
   import type { Snippet } from 'svelte';
   import Tabs from '@corridora/design-system/components/Tabs.svelte';
+  import Tooltip from '@corridora/design-system/components/Tooltip.svelte';
 
   let { runs, throttling, scripting, bulk, requests, browser }: {
     runs: Snippet;
@@ -14,20 +15,29 @@
 
   const idPrefix = $props.id();
   const tabs = $derived([
-    { id: 'runs', label: '# runs', content: runs },
-    { id: 'throttling', label: 'Throttling', content: throttling },
-    ...(requests ? [{ id: 'requests', label: 'Requests', content: requests }] : []),
-    ...(browser ? [{ id: 'browser', label: 'Browser', content: browser }] : []),
-    { id: 'scripting', label: 'Scripting', content: scripting },
-    ...(bulk ? [{ id: 'bulk', label: 'Bulk testing', content: bulk }] : []),
+    { id: 'runs', label: '# runs', content: runs, disabled: false },
+    { id: 'throttling', label: 'Throttling', content: throttling, disabled: false },
+    ...(requests ? [{ id: 'requests', label: 'Requests', content: requests, disabled: false }] : []),
+    ...(browser ? [{ id: 'browser', label: 'Browser', content: browser, disabled: false }] : []),
+    { id: 'scripting', label: 'Scripting', ariaLabel: 'Scripting (coming soon)', content: scripting, disabled: true },
+    ...(bulk ? [{ id: 'bulk', label: 'Bulk testing', ariaLabel: 'Bulk testing (coming soon)', content: bulk, disabled: true }] : []),
   ]);
   let activeTab = $state('runs');
+  let comingSoonAnchor = $state<HTMLButtonElement | null>(null);
+  let comingSoonOpen = $state(false);
   let revealingInvalid = false;
+
+  // Use tab-bar hover events to show help for native disabled buttons.
+  function showComingSoon(event: Event) {
+    if (!(event.target instanceof Element) || event.target.closest('[role="tooltip"]')) return;
+    comingSoonAnchor = event.target.closest<HTMLButtonElement>('[role="tab"]:disabled');
+    comingSoonOpen = Boolean(comingSoonAnchor);
+  }
 
   function revealInvalid(event: Event & { currentTarget: HTMLDetailsElement }) {
     if (revealingInvalid || !(event.target instanceof HTMLElement)) return;
     const tab = event.target.closest<HTMLElement>('[data-advanced-tab]')?.dataset.advancedTab;
-    if (!tab) return;
+    if (!tab || !tabs.some(option => option.id === tab && !option.disabled)) return;
 
     // Native form validation can report several fields during a single submission.
     revealingInvalid = true;
@@ -37,16 +47,23 @@
   }
 </script>
 
+{#snippet emptyTrigger()}{/snippet}
+
 <details class="advanced-settings" oninvalidcapture={revealInvalid}>
   <summary>Advanced settings</summary>
   <div class="settings">
-    <Tabs {tabs} bind:value={activeTab} label="Advanced settings" {idPrefix} externalPanels/>
+    <div class="advanced-tabs" role="presentation" onpointerover={showComingSoon}
+      onpointerleave={() => comingSoonOpen = false} onfocusin={showComingSoon}
+      onfocusout={() => comingSoonOpen = false}>
+      <Tabs {tabs} bind:value={activeTab} label="Advanced settings" {idPrefix} externalPanels/>
+      <Tooltip content="Coming soon" anchorElement={comingSoonAnchor} bind:open={comingSoonOpen} trigger={emptyTrigger}/>
+    </div>
     <div class="tab-panels">
       {#each tabs as tab (tab.id)}
         <div class="cx-tab-panel" id={`${idPrefix}-panel-${tab.id}`} role="tabpanel"
           aria-labelledby={`${idPrefix}-tab-${tab.id}`} tabindex="0" data-advanced-tab={tab.id}
           hidden={activeTab !== tab.id}>
-          {@render tab.content()}
+          {#if !tab.disabled}{@render tab.content()}{/if}
         </div>
       {/each}
     </div>

@@ -491,7 +491,7 @@ test("run location serves only operator runs and keeps saved capture access loca
   );
 });
 
-test("bulk testing retains its draft, charges each URL, and reads the selected workspace allowance", {
+test("run repetitions and extras use the selected workspace allowance", {
   timeout: 35_000,
   skip: !playwright,
 }, async (t) => {
@@ -506,7 +506,7 @@ test("bulk testing retains its draft, charges each URL, and reads the selected w
     status: "scheduled",
     url: "https://example.com/",
     browser: "chromium",
-    name: "Bulk fixture",
+    name: "Run options fixture",
   };
   let allowanceUnavailable = true;
   await page.route(`${origin}/cbt/managed-api/quota`, (route) => {
@@ -514,12 +514,12 @@ test("bulk testing retains its draft, charges each URL, and reads the selected w
     return route.continue();
   });
   let submitted;
-  await page.route(`${origin}/cbt/managed-api/batches`, async (route) => {
+  await page.route(`${origin}/cbt/managed-api/runs`, async (route) => {
     submitted = route.request().postDataJSON();
     assert.equal(route.request().headers()["x-corridora-tenant-id"], organizationId);
     await route.fulfill({ status: 202, json: { run } });
   });
-  await page.route(`${origin}/cbt/managed-api/batches/${jobId}`, (route) =>
+  await page.route(`${origin}/cbt/managed-api/runs/${jobId}`, (route) =>
     route.fulfill({ json: { run } }),
   );
   await page.goto(origin + "/cbt/run");
@@ -546,38 +546,17 @@ test("bulk testing retains its draft, charges each URL, and reads the selected w
   await page.getByRole("checkbox", { name: "Repeat view", exact: true }).check();
   await page.getByRole("checkbox", { name: "Run Lighthouse audit", exact: true }).check();
   await page.getByText("Advanced settings", { exact: true }).click();
-  await page.getByRole("tab", { name: "Bulk testing", exact: true }).click();
-  const urls = page.getByRole("textbox", { name: "Additional URLs for bulk testing", exact: true });
-  await urls.fill("https://example.com/second");
   const charge = page.getByRole("region", { name: "Run charge" });
-  assert.deepEqual(await charge.locator("dd").allTextContents(), ["2", "2", "0", "2", "6"]);
-  await page.getByRole("tab", { name: "# runs", exact: true }).click();
+  assert.deepEqual(await charge.locator("dd").allTextContents(), ["1", "1", "0", "1", "3"]);
   await page.getByRole("spinbutton", { name: "Number of runs" }).fill("2");
-  assert.deepEqual(await charge.locator("dd").allTextContents(), ["4", "4", "0", "2", "10"]);
-  await page.getByRole("tab", { name: "Bulk testing", exact: true }).click();
-  assert.equal(await urls.inputValue(), "https://example.com/second");
-  await urls.fill(
-    Array.from({ length: 10 }, (_, index) => `https://example.com/${index}`).join("\n"),
-  );
-  assert.ok(await page.getByRole("button", { name: "Run test", exact: true }).isDisabled());
-  await urls.fill("https://example.com/second");
+  assert.deepEqual(await charge.locator("dd").allTextContents(), ["2", "2", "0", "1", "5"]);
   await page.getByRole("button", { name: "Run test", exact: true }).click();
-  await page.waitForURL(
-    (url) => url.pathname === `/cbt/runs/${jobId}` && url.searchParams.get("batch") === "1",
-  );
-  assert.deepEqual(
-    submitted.tests.map((test) => test.url),
-    ["https://example.com/", "https://example.com/second"],
-  );
-  assert.ok(
-    submitted.tests.every(
-      (test) =>
-        test.runCount === 2 &&
-        test.repeatView === true &&
-        test.lighthouse === true &&
-        test.publicResult === false,
-    ),
-  );
+  await page.waitForURL((url) => url.pathname === `/cbt/runs/${jobId}`);
+  assert.equal(submitted.url, run.url);
+  assert.equal(submitted.runCount, 2);
+  assert.equal(submitted.repeatView, true);
+  assert.equal(submitted.lighthouse, true);
+  assert.equal(submitted.publicResult, false);
 });
 
 async function startManagedUI(t, siteKey, operatorOnly = false, locationBase = "") {
@@ -1216,7 +1195,7 @@ test("managed operator location requires an administrator and follows capture pu
   );
 
   await t.test(
-    "advanced tabs preserve settings, surface invalid fields, and submit the full configuration",
+    "available advanced tabs preserve settings, surface invalid fields, and submit runs",
     { skip: !playwright && "Install Playwright to run browser integration." },
     async (t) => {
       const browser = await playwright.chromium.launch({ channel: "chrome" });
@@ -1300,7 +1279,7 @@ test("managed operator location requires an administrator and follows capture pu
       const tabs = advanced.getByRole("tablist", { name: "Advanced settings", exact: true });
       const runsTab = tabs.getByRole("tab", { name: "# runs", exact: true });
       const throttlingTab = tabs.getByRole("tab", { name: "Throttling", exact: true });
-      const scriptingTab = tabs.getByRole("tab", { name: "Scripting", exact: true });
+      const scriptingTab = tabs.getByRole("tab", { name: "Scripting (coming soon)", exact: true });
       assert.equal(await advanced.getAttribute("open"), null);
       assert.equal(
         await page.getByRole("combobox", { name: "Browser", exact: true }).isVisible(),
@@ -1356,13 +1335,41 @@ test("managed operator location requires an administrator and follows capture pu
       assert.equal(await runsTab.getAttribute("aria-selected"), "true");
       assert.equal(await throttling.isVisible(), false);
       assert.equal(await scripting.isVisible(), false);
+      for (const tab of [
+        scriptingTab,
+        tabs.getByRole("tab", { name: "Bulk testing (coming soon)", exact: true }),
+      ]) {
+        assert.equal(await tab.isDisabled(), true);
+        await tab.hover();
+        const tooltip = page.getByRole("tooltip");
+        await tooltip.waitFor({ state: "visible" });
+        assert.equal((await tooltip.textContent()).trim(), "Coming soon");
+        await tab.click({ force: true });
+        assert.equal(await runsTab.getAttribute("aria-selected"), "true");
+      }
+      await runsTab.focus();
+      await runsTab.press("End");
+      assert.equal(
+        await tabs.getByRole("tab", { name: "Browser", exact: true }).getAttribute("aria-selected"),
+        "true",
+      );
+      await page.keyboard.press("ArrowRight");
+      assert.equal(await runsTab.getAttribute("aria-selected"), "true");
+      assert.equal(
+        await page.getByRole("textbox", { name: "Script text", includeHidden: true }).count(),
+        0,
+      );
+      assert.equal(
+        await page.getByRole("textbox", { name: "Additional URLs for bulk testing", includeHidden: true }).count(),
+        0,
+      );
       const originalViewport = page.viewportSize();
       for (const viewport of [originalViewport, { width: 390, height: 844 }]) {
         await page.setViewportSize(viewport);
         await throttlingTab.click();
         const referenceHeight = (await advanced.boundingBox()).height;
         const referenceBottom = (await charge.boundingBox()).y;
-        for (const tab of await tabs.getByRole("tab").all()) {
+        for (const tab of await tabs.locator('[role="tab"]:not(:disabled)').all()) {
           await tab.click();
           assert.ok(
             Math.abs((await advanced.boundingBox()).height - referenceHeight) < 1,
@@ -1399,94 +1406,8 @@ test("managed operator location requires an administrator and follows capture pu
           .isVisible(),
         true,
       );
-      await scriptingTab.click();
-      const addStep = scripting.getByRole("button", { name: "Add step" });
-      await addStep.click();
-      const dialog = page.getByRole("dialog", { name: "Add script step" });
-      const confirmStep = dialog.getByRole("button", { name: "Add step", exact: true });
-      await dialog.getByRole("textbox", { name: "Page URL or path" }).fill("/cancelled");
-      await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
-      assert.equal(await scripting.getByRole("group", { name: "Step 1" }).count(), 0);
       assert.deepEqual(await charge.locator("dd").allTextContents(), ["2", "2", "0", "0", "4"]);
-      await addStep.click();
-      await dialog.getByRole("textbox", { name: "Page URL or path" }).fill("//example.test/other");
-      assert.ok(await confirmStep.isDisabled());
-      await dialog.getByRole("textbox", { name: "Page URL or path" }).fill("/products");
-      await confirmStep.click();
-      const firstStep = page.getByRole("group", { name: "Step 1" });
-      for (const [index, label, selector] of [
-        [2, "Click", "#checkout"],
-        [3, "Wait for an element", ".summary"],
-      ]) {
-        await addStep.click();
-        await dialog.getByRole("combobox", { name: "Action" }).click();
-        await page.getByRole("option", { name: label, exact: true }).click();
-        await dialog.getByRole("textbox", { name: "CSS selector" }).fill(selector);
-        await confirmStep.click();
-      }
-      assert.deepEqual(await charge.locator("dd").allTextContents(), ["2", "2", "4", "0", "8"]);
-      const scriptText = scripting.getByRole("textbox", { name: "Script text", exact: true });
-      const textBox = await scriptText.boundingBox();
-      const guidedBox = await scripting
-        .getByRole("group", { name: "Guided steps", exact: true })
-        .boundingBox();
-      assert.ok(Math.abs(textBox.width - guidedBox.width) < 2);
-      assert.ok(textBox.y >= guidedBox.y + guidedBox.height);
-      assert.equal(
-        await scriptText.inputValue(),
-        "navigate /products\nclick #checkout\nwait .summary",
-      );
-      const invalidText = "navigate /plans\nevaluate alert(1)";
-      await scriptText.fill(invalidText);
-      await scripting
-        .getByText("Line 2 must start with navigate, click, or wait.", { exact: true })
-        .waitFor();
-      assert.ok(await start.isDisabled());
-      assert.ok(await addStep.isDisabled());
-      assert.equal(await scriptText.inputValue(), invalidText);
-      assert.equal(
-        await firstStep.getByRole("textbox", { name: "Page URL or path" }).inputValue(),
-        "/products",
-      );
-      assert.equal(submissions, 0);
-
-      await scriptText.fill("");
-      assert.equal(await firstStep.count(), 0);
-      assert.deepEqual(await charge.locator("dd").allTextContents(), ["2", "2", "0", "0", "4"]);
-      assert.ok(await start.isEnabled());
-      await scriptText.fill("navigate /plans\nclick #checkout\n\nwait .summary\nnavigate /receipt");
-      assert.equal(
-        await firstStep.getByRole("textbox", { name: "Page URL or path" }).inputValue(),
-        "/plans",
-      );
-      assert.equal(
-        await scripting
-          .getByRole("group", { name: "Step 4" })
-          .getByRole("textbox", { name: "Page URL or path" })
-          .inputValue(),
-        "/receipt",
-      );
-      const checkout = 'button[data-action="checkout now"]';
-      await scripting
-        .getByRole("group", { name: "Step 2" })
-        .getByRole("textbox", { name: "CSS selector" })
-        .fill(checkout);
-      assert.equal(
-        await scriptText.inputValue(),
-        `navigate /plans\nclick ${checkout}\nwait .summary\nnavigate /receipt`,
-      );
-      assert.deepEqual(await charge.locator("dd").allTextContents(), ["2", "2", "8", "0", "12"]);
-      await throttlingTab.click();
-      assert.equal(
-        await throttling.getByRole("spinbutton", { name: "Width" }).inputValue(),
-        "1280",
-      );
       assert.equal(await scripting.isVisible(), false);
-      await scriptingTab.click();
-      assert.equal(
-        await scriptText.inputValue(),
-        `navigate /plans\nclick ${checkout}\nwait .summary\nnavigate /receipt`,
-      );
       await runsTab.click();
       assert.equal(await timeout.inputValue(), "45");
       await start.click();
@@ -1498,12 +1419,7 @@ test("managed operator location requires an administrator and follows capture pu
       assert.equal(submitted.width, 1280);
       assert.equal(submitted.height, 720);
       assert.equal(submitted.cpuThrottle, 2.5);
-      assert.deepEqual(submitted.scriptSteps, [
-        { type: "navigate", url: "/plans" },
-        { type: "click", selector: checkout },
-        { type: "wait", selector: ".summary" },
-        { type: "navigate", url: "/receipt" },
-      ]);
+      assert.equal(submitted.scriptSteps, undefined);
 
       const firstReport = page.getByRole("region", { name: "Run 1", exact: true });
       const secondReport = page.getByRole("region", { name: "Run 2", exact: true });

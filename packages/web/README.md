@@ -98,12 +98,12 @@ the scheduler always enforces the current plan allowance when accepting work.
 
 The shared design-system controls put Lighthouse, repeat view, and public sharing
 in an **Extra** fieldset below the URL, with their descriptions available through
-question-mark tooltips. Advanced settings have **# runs**, **Throttling**, **Scripting**,
-and **Bulk testing** tabs. CPU slowdown uses an explicit nested panel. The script
-text spans the full panel width; **Add step** opens a dialog and commits only a
-valid confirmed action. The charge panel includes every URL, repetition, repeat
-view, scripted navigation, and Lighthouse audit before submission. It sits below
-the setup options with **Run test** in its header. Advanced settings use a
+question-mark tooltips. Advanced settings offer **# runs**, **Throttling**,
+**Requests**, and **Browser** tabs. **Scripting** and **Bulk testing** are disabled
+with **Coming soon** tooltips. CPU slowdown uses an explicit nested panel. The
+charge panel totals repetitions, repeat views, and Lighthouse audits before
+submission. It sits below the setup options with **Run test** in its header.
+Advanced settings use a
 collapsible subpanel; all tabs keep the Throttling tab's height, with longer
 content scrolling inside the panel.
 
