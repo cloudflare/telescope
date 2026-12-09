@@ -1283,6 +1283,15 @@ test("managed operator location requires an administrator and follows capture pu
       const charge = page.getByRole("region", { name: "Run charge" });
       assert.deepEqual(await charge.locator("dd").allTextContents(), ["1", "0", "0", "0", "1"]);
       const start = page.getByRole("button", { name: "Run test", exact: true });
+      assert.equal(
+        await charge.locator(":scope > header").getByRole("button", { name: "Run test", exact: true }).count(),
+        1,
+      );
+      assert.equal(await charge.evaluate((panel) => panel.classList.contains("panel")), true);
+      const setup = page.getByRole("region", { name: "Test setup", exact: true });
+      assert.equal(await setup.getByRole("region", { name: "Run charge", exact: true }).count(), 0);
+      const setupBox = await setup.boundingBox();
+      assert.ok((await charge.boundingBox()).y >= setupBox.y + setupBox.height);
       const runs = page.getByRole("tabpanel", { name: "# runs", exact: true });
       const throttling = page.getByRole("tabpanel", { name: "Throttling", exact: true });
       const scripting = page.getByRole("tabpanel", { name: "Scripting", exact: true });
@@ -1328,6 +1337,23 @@ test("managed operator location requires an administrator and follows capture pu
       assert.equal(await runsTab.getAttribute("aria-selected"), "true");
       assert.equal(await throttling.isVisible(), false);
       assert.equal(await scripting.isVisible(), false);
+      const originalViewport = page.viewportSize();
+      for (const viewport of [originalViewport, { width: 390, height: 844 }]) {
+        await page.setViewportSize(viewport);
+        await throttlingTab.click();
+        const referenceHeight = (await advanced.boundingBox()).height;
+        const referenceBottom = (await charge.boundingBox()).y;
+        for (const tab of await tabs.getByRole("tab").all()) {
+          await tab.click();
+          assert.ok(
+            Math.abs((await advanced.boundingBox()).height - referenceHeight) < 1,
+            `${await tab.textContent()} keeps the Throttling height at ${viewport.width}px`,
+          );
+          assert.ok(Math.abs((await charge.boundingBox()).y - referenceBottom) < 1);
+        }
+      }
+      await page.setViewportSize(originalViewport);
+      await runsTab.click();
       const timeout = runs.getByRole("spinbutton", { name: "Timeout" });
       await timeout.fill("121");
       await runsTab.press("ArrowRight");

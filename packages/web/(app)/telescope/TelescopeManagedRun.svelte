@@ -312,67 +312,72 @@
 {/snippet}
 
 {#if !id}
-  <Panel title="Test setup">
-    <AuthFeedback message={error} tone="error"/>
-    {#if !browsers.length}<AuthFeedback message="No installed browsers are available at this location." tone="error"/>{/if}
-    {#if retryAt}<p>Next available run <time datetime={retryAt.toISOString()}>{retryAt.toLocaleString()}</time></p>{/if}
-    <form onsubmit={submit}>
-      <TelescopeWorkspaceSelect workspaces={page.data.telescopeMemberships} {workspace} disabled={busy}
-        onchange={next => void selectWorkspace(next)} hint="The selected workspace owns the results and uses its run allowance."/>
-      <TelescopeRunAllowance {quota} loading={quotaLoading} error={quotaError} onretry={() => { quotaVersion++; }}/>
-      <div class="fields">
-        <div class="url-fields">
-          <TextField label="Website URL" type="url" bind:value={target} maxlength={2048}
-            placeholder="https://example.com/" required disabled={busy}/>
-          <TelescopeRunChecks bind:lighthouse bind:repeatView bind:publicResult disabled={busy}/>
+  <form onsubmit={submit}>
+    <Panel title="Test setup">
+      <AuthFeedback message={error} tone="error"/>
+      {#if !browsers.length}<AuthFeedback message="No installed browsers are available at this location." tone="error"/>{/if}
+      {#if retryAt}<p>Next available run <time datetime={retryAt.toISOString()}>{retryAt.toLocaleString()}</time></p>{/if}
+      <div class="options">
+        <TelescopeWorkspaceSelect workspaces={page.data.telescopeMemberships} {workspace} disabled={busy}
+          onchange={next => void selectWorkspace(next)} hint="The selected workspace owns the results and uses its run allowance."/>
+        <TelescopeRunAllowance {quota} loading={quotaLoading} error={quotaError} onretry={() => { quotaVersion++; }}/>
+        <div class="fields">
+          <div class="url-fields">
+            <TextField label="Website URL" type="url" bind:value={target} maxlength={2048}
+              placeholder="https://example.com/" required disabled={busy}/>
+            <TelescopeRunChecks bind:lighthouse bind:repeatView bind:publicResult disabled={busy}/>
+          </div>
+          <SelectField label="Browser" bind:value={browser} options={browsers} required disabled={busy || !browsers.length}/>
+          <TextField label="Test name" bind:value={name} maxlength={120} placeholder="Optional" disabled={busy}/>
         </div>
-        <SelectField label="Browser" bind:value={browser} options={browsers} required disabled={busy || !browsers.length}/>
-        <TextField label="Test name" bind:value={name} maxlength={120} placeholder="Optional" disabled={busy}/>
+        <TelescopeAdvancedSettings>
+          {#snippet runs()}
+            <div class="advanced-fields">
+              <NumberField label="Number of runs" bind:value={runCount} min={1} max={TELESCOPE_MAX_RUN_COUNT} required disabled={busy}/>
+              <NumberField label="Timeout" bind:value={timeout} min={1} max={120} unit="seconds" required disabled={busy}/>
+            </div>
+            <TelescopeCaptureControls section="runs" bind:draft={captureDraft} agentVersion={agent.agentVersion} disabled={busy}/>
+          {/snippet}
+          {#snippet throttling()}
+            <div class="throttling-fields">
+              <fieldset>
+                <legend>Viewport</legend>
+                <div class="viewport-fields">
+                  <NumberField label="Width" bind:value={width} min={1} max={TELESCOPE_MAX_VIEWPORT_DIMENSION} unit="px" disabled={busy}/>
+                  <NumberField label="Height" bind:value={height} min={1} max={TELESCOPE_MAX_VIEWPORT_DIMENSION} unit="px" disabled={busy}/>
+                </div>
+                <p>Each dimension overrides the device profile or browser default independently.</p>
+              </fieldset>
+              <TelescopeCpuOptions bind:value={cpuThrottle} available={cpuEmulationAvailable} max={TELESCOPE_MAX_CPU_THROTTLE} disabled={busy}/>
+              <TelescopeCaptureControls section="throttling" bind:draft={captureDraft} devices={agent.devices} disabled={busy}/>
+            </div>
+          {/snippet}
+          {#snippet requests()}<TelescopeCaptureControls section="requests" bind:draft={captureDraft} disabled={busy}/>{/snippet}
+          {#snippet browser()}<TelescopeCaptureControls section="browser" bind:draft={captureDraft} disabled={busy}/>{/snippet}
+          {#snippet scripting()}
+            <TelescopeScriptEditor bind:steps={validScript} disabled={busy}
+              maxSteps={TELESCOPE_MAX_SCRIPT_STEPS} maxStepValueLength={TELESCOPE_MAX_STEP_VALUE_LENGTH}
+              parseSteps={parseTelescopeScriptSteps} parseText={parseTelescopeScriptText} formatText={formatTelescopeScriptText}/>
+            <TelescopeCaptureControls section="scripting" bind:draft={captureDraft} disabled={busy}/>
+          {/snippet}
+          {#snippet bulk()}<TelescopeBulkOptions bind:value={bulkText} disabled={busy}/>{/snippet}
+        </TelescopeAdvancedSettings>
       </div>
-      <TelescopeAdvancedSettings>
-        {#snippet runs()}
-          <div class="advanced-fields">
-            <NumberField label="Number of runs" bind:value={runCount} min={1} max={TELESCOPE_MAX_RUN_COUNT} required disabled={busy}/>
-            <NumberField label="Timeout" bind:value={timeout} min={1} max={120} unit="seconds" required disabled={busy}/>
-          </div>
-          <TelescopeCaptureControls section="runs" bind:draft={captureDraft} agentVersion={agent.agentVersion} disabled={busy}/>
-        {/snippet}
-        {#snippet throttling()}
-          <div class="throttling-fields">
-            <fieldset>
-              <legend>Viewport</legend>
-              <div class="viewport-fields">
-                <NumberField label="Width" bind:value={width} min={1} max={TELESCOPE_MAX_VIEWPORT_DIMENSION} unit="px" disabled={busy}/>
-                <NumberField label="Height" bind:value={height} min={1} max={TELESCOPE_MAX_VIEWPORT_DIMENSION} unit="px" disabled={busy}/>
-              </div>
-              <p>Each dimension overrides the device profile or browser default independently.</p>
-            </fieldset>
-            <TelescopeCpuOptions bind:value={cpuThrottle} available={cpuEmulationAvailable} max={TELESCOPE_MAX_CPU_THROTTLE} disabled={busy}/>
-            <TelescopeCaptureControls section="throttling" bind:draft={captureDraft} devices={agent.devices} disabled={busy}/>
-          </div>
-        {/snippet}
-        {#snippet requests()}<TelescopeCaptureControls section="requests" bind:draft={captureDraft} disabled={busy}/>{/snippet}
-        {#snippet browser()}<TelescopeCaptureControls section="browser" bind:draft={captureDraft} disabled={busy}/>{/snippet}
-        {#snippet scripting()}
-          <TelescopeScriptEditor bind:steps={validScript} disabled={busy}
-            maxSteps={TELESCOPE_MAX_SCRIPT_STEPS} maxStepValueLength={TELESCOPE_MAX_STEP_VALUE_LENGTH}
-            parseSteps={parseTelescopeScriptSteps} parseText={parseTelescopeScriptText} formatText={formatTelescopeScriptText}/>
-          <TelescopeCaptureControls section="scripting" bind:draft={captureDraft} disabled={busy}/>
-        {/snippet}
-        {#snippet bulk()}<TelescopeBulkOptions bind:value={bulkText} disabled={busy}/>{/snippet}
-      </TelescopeAdvancedSettings>
-      <TelescopeRunCharge {charge} count={bulkCount} {workspaceName}
-        error={!bulkValid ? 'Use up to 20 total runs across all URLs and repetitions.'
-          : !validCount ? `Enter a number of runs from 1 to ${TELESCOPE_MAX_RUN_COUNT} to see the charge.`
-          : !validScript ? 'Correct the scripted steps to see the run charge.' : ''}/>
-      {#if captureSettingsError}<p class="charge-note" role="status">{captureSettingsError}</p>{/if}
-      {#if extended.error}<AuthFeedback message={extended.error} tone="error"/>{/if}
-      <ButtonGroup label="Test run" align="start">
-        <button type="submit" disabled={busy || !browserAvailable || !validCount || !validScript || !!captureSettingsError || !bulkValid || !extended.options}
-          data-tone="primary">{busy ? 'Scheduling…' : 'Run test'}</button>
-      </ButtonGroup>
-    </form>
-  </Panel>
+    </Panel>
+    {#if captureSettingsError}<p class="charge-note" role="status">{captureSettingsError}</p>{/if}
+    {#if extended.error}<AuthFeedback message={extended.error} tone="error"/>{/if}
+    <TelescopeRunCharge {charge} count={bulkCount} {workspaceName}
+      error={!bulkValid ? 'Use up to 20 total runs across all URLs and repetitions.'
+        : !validCount ? `Enter a number of runs from 1 to ${TELESCOPE_MAX_RUN_COUNT} to see the charge.`
+        : !validScript ? 'Correct the scripted steps to see the run charge.' : ''}>
+      {#snippet actions()}
+        <ButtonGroup label="Test run" align="start">
+          <button type="submit" disabled={busy || !browserAvailable || !validCount || !validScript || !!captureSettingsError || !bulkValid || !extended.options}
+            data-tone="primary">{busy ? 'Scheduling…' : 'Run test'}</button>
+        </ButtonGroup>
+      {/snippet}
+    </TelescopeRunCharge>
+  </form>
 {:else}
   {@const savedHref = run && !groupedRuns.length ? savedResultHref(run) : undefined}
   <Panel title={run?.name || 'Test progress'}>
@@ -415,7 +420,7 @@
 {/if}
 
 <style>
-  form, .fields, .url-fields, .advanced-fields, .throttling-fields, .viewport-fields, .progress { display: grid; gap: var(--space-4); }
+  form, .options, .fields, .url-fields, .advanced-fields, .throttling-fields, .viewport-fields, .progress { display: grid; gap: var(--space-4); }
   .fields { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
   .url-fields { gap: var(--space-2); }
   p, ul { color: var(--muted); }

@@ -37,22 +37,33 @@
   }
 </script>
 
-<details oninvalidcapture={revealInvalid}>
+<details class="advanced-settings" oninvalidcapture={revealInvalid}>
   <summary>Advanced settings</summary>
   <div class="settings">
     <Tabs {tabs} bind:value={activeTab} label="Advanced settings" {idPrefix} externalPanels/>
-    {#each tabs as tab (tab.id)}
-      <div class="cx-tab-panel" id={`${idPrefix}-panel-${tab.id}`} role="tabpanel"
-        aria-labelledby={`${idPrefix}-tab-${tab.id}`} tabindex="0" data-advanced-tab={tab.id}
-        hidden={activeTab !== tab.id}>
-        {@render tab.content()}
-      </div>
-    {/each}
+    <div class="tab-panels">
+      {#each tabs as tab (tab.id)}
+        <div class="cx-tab-panel" id={`${idPrefix}-panel-${tab.id}`} role="tabpanel"
+          aria-labelledby={`${idPrefix}-tab-${tab.id}`} tabindex="0" data-advanced-tab={tab.id}
+          hidden={activeTab !== tab.id}>
+          {@render tab.content()}
+        </div>
+      {/each}
+    </div>
   </div>
 </details>
 
 <style>
-  details { min-width: 0; }
-  summary { cursor: pointer; }
-  .settings { margin-block-start: var(--space-3); }
+  details { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .advanced-settings > summary { cursor: pointer; padding: var(--space-2) var(--space-3); background: var(--panel-header-bg); color: var(--ink); font-size: var(--font-size-ui); font-weight: 600; line-height: var(--line-height-ui); border-radius: inherit; }
+  .advanced-settings > summary:focus-visible { outline: var(--control-focus-outline); outline-offset: 2px; }
+  details[open] > summary { border-bottom: 1px solid var(--panel-header-border); border-end-start-radius: 0; border-end-end-radius: 0; }
+  .settings { min-width: 0; padding: var(--space-3); }
+  .tab-panels { position: relative; min-width: 0; }
+  .cx-tab-panel { position: absolute; inset: 0; overflow: auto; }
+  .cx-tab-panel:not([hidden]) { display: grid; align-content: start; gap: var(--space-4); }
+  /* Keep Throttling in flow to size every tab, including at narrower widths. */
+  .cx-tab-panel[data-advanced-tab='throttling'] { position: relative; overflow: visible; }
+  /* Override the shared [hidden] display rule while keeping the reference invisible. */
+  .cx-tab-panel[data-advanced-tab='throttling'][hidden] { display: block !important; visibility: hidden; pointer-events: none; }
 </style>

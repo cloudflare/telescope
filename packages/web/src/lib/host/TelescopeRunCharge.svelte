@@ -1,14 +1,16 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import Panel from '@corridora/design-system/components/Panel.svelte';
-  let { charge, count = 1, workspaceName = 'Personal', error = '' }: {
+  let { charge, count = 1, workspaceName = 'Personal', error = '', actions }: {
     charge: { tests: number; repeatViews: number; navigations: number; audits?: number; total: number };
     count?: number;
     workspaceName?: string;
     error?: string;
+    actions?: Snippet;
   } = $props();
 </script>
 
-<Panel title="Run charge" variant="nested">
+<Panel title="Run charge" {actions}>
   {#if error}<p role="status">{error}</p>
   {:else}
     <dl class="charge-breakdown" aria-live="polite">

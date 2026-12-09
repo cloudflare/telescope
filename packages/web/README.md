@@ -101,7 +101,10 @@ below the URL. Advanced settings have **# runs**, **Throttling**, **Scripting**,
 and **Bulk testing** tabs. CPU slowdown uses an explicit nested panel. The script
 text spans the full panel width; **Add step** opens a dialog and commits only a
 valid confirmed action. The charge panel includes every URL, repetition, repeat
-view, scripted navigation, and Lighthouse audit before submission.
+view, scripted navigation, and Lighthouse audit before submission. It sits below
+the setup options with **Run test** in its header. Advanced settings use a
+collapsible subpanel; all tabs keep the Throttling tab's height, with longer
+content scrolling inside the panel.
 
 Set `CORRIDORA_API_URL` to the shared Corridora API origin (defaults to
 `http://127.0.0.1:3001`). Hosted run locations send sign-in to the configured
