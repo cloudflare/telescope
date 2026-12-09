@@ -1,6 +1,6 @@
 <script lang="ts">
-  import CheckboxField from '@corridora/design-system/components/CheckboxField.svelte';
+  import TelescopeRunCheck from './TelescopeRunCheck.svelte';
   let { checked = $bindable(false), disabled = false }: { checked?: boolean; disabled?: boolean } = $props();
 </script>
-<CheckboxField label="Run Lighthouse audit" bind:checked disabled={disabled}
+<TelescopeRunCheck label="Run Lighthouse audit" bind:checked {disabled}
   hint="One additional run unit per submitted test group. Audits the starting page separately in Chromium with a desktop preset and simulated throttling."/>

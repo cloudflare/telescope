@@ -1,5 +1,5 @@
 <script lang="ts">
-  import CheckboxField from '@corridora/design-system/components/CheckboxField.svelte';
+  import TelescopeRunCheck from './TelescopeRunCheck.svelte';
   import TelescopeAuditOptions from './TelescopeAuditOptions.svelte';
   import TelescopePublicResultField from './TelescopePublicResultField.svelte';
 
@@ -11,13 +11,18 @@
   } = $props();
 </script>
 
-<div class="run-checks">
-  <TelescopeAuditOptions bind:checked={lighthouse} {disabled}/>
-  <CheckboxField label="Repeat view" bind:checked={repeatView} {disabled}
-    hint="Run again with a warm browser cache. Each repeat view uses one additional run unit."/>
-  <TelescopePublicResultField bind:checked={publicResult} {disabled}/>
-</div>
+<fieldset class="run-checks">
+  <legend>Extra</legend>
+  <div class="checks">
+    <TelescopeAuditOptions bind:checked={lighthouse} {disabled}/>
+    <TelescopeRunCheck label="Repeat view" bind:checked={repeatView} {disabled}
+      hint="Run again with a warm browser cache. Each repeat view uses one additional run unit."/>
+    <TelescopePublicResultField bind:checked={publicResult} {disabled}/>
+  </div>
+</fieldset>
 
 <style>
-  .run-checks { display: grid; gap: var(--space-3); min-width: 0; }
+  .run-checks { min-width: 0; margin: 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); }
+  legend { padding-inline: var(--space-1); color: var(--ink); font-size: var(--font-size-ui); font-weight: 600; }
+  .checks { display: grid; gap: var(--space-3); }
 </style>

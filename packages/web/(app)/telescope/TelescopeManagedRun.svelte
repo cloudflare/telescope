@@ -323,7 +323,7 @@
         <TelescopeRunAllowance {quota} loading={quotaLoading} error={quotaError} onretry={() => { quotaVersion++; }}/>
         <div class="fields">
           <div class="url-fields">
-            <TextField label="Website URL" type="url" bind:value={target} maxlength={2048}
+            <TextField label="URL" type="url" bind:value={target} maxlength={2048}
               placeholder="https://example.com/" required disabled={busy}/>
             <TelescopeRunChecks bind:lighthouse bind:repeatView bind:publicResult disabled={busy}/>
           </div>

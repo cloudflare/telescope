@@ -97,7 +97,8 @@ refresh every 30 seconds and on focus. An unavailable balance stays unknown;
 the scheduler always enforces the current plan allowance when accepting work.
 
 The shared design-system controls put Lighthouse, repeat view, and public sharing
-below the URL. Advanced settings have **# runs**, **Throttling**, **Scripting**,
+in an **Extra** fieldset below the URL, with their descriptions available through
+question-mark tooltips. Advanced settings have **# runs**, **Throttling**, **Scripting**,
 and **Bulk testing** tabs. CPU slowdown uses an explicit nested panel. The script
 text spans the full panel width; **Add step** opens a dialog and commits only a
 valid confirmed action. The charge panel includes every URL, repetition, repeat

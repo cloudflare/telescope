@@ -542,7 +542,7 @@ test("bulk testing retains its draft, charges each URL, and reads the selected w
     () => document.querySelector('[aria-label="Tests remaining"] dd')?.textContent === "493",
   );
   assert.deepEqual(await balance.locator("dd").allTextContents(), ["493", "4,935"]);
-  await page.getByRole("textbox", { name: "Website URL" }).fill(run.url);
+  await page.getByRole("textbox", { name: "URL", exact: true }).fill(run.url);
   await page.getByRole("checkbox", { name: "Repeat view", exact: true }).check();
   await page.getByRole("checkbox", { name: "Run Lighthouse audit", exact: true }).check();
   await page.getByText("Advanced settings", { exact: true }).click();
@@ -768,7 +768,7 @@ test("mounted run location gates pages and assets and uses central sign-in and s
   const pageResponse = await visit(path, signed);
   assert.equal(pageResponse.status, 200);
   const html = await pageResponse.text();
-  assert.match(html, /Website URL/);
+  assert.match(html, /<label[^>]*>URL</);
   assert.match(html, /\/logout\?\/submit/);
   const asset = html.match(/href="([^"]*\/_app\/immutable\/assets\/[^"]+\.css)"/)?.[1];
   assert.ok(asset?.startsWith(mountedBase));
@@ -817,7 +817,7 @@ test("mounted run location gates pages and assets and uses central sign-in and s
       const form = await fetch(location + path, { headers: member });
       assert.equal(form.status, 200);
       const html = await form.text();
-      assert.match(html, /Website URL/);
+      assert.match(html, /<label[^>]*>URL</);
       assert.doesNotMatch(
         html,
         /Guest verification|system administrators|stale-guest-fixture-site-key/,
@@ -956,13 +956,13 @@ test("mounted run location gates pages and assets and uses central sign-in and s
       });
       assert.equal((await page.goto(centralOrigin + path)).status(), 200);
       await chooseEssentialOnly(page);
-      await page.getByRole("textbox", { name: "Website URL" }).fill(run.url);
+      await page.getByRole("textbox", { name: "URL", exact: true }).fill(run.url);
       await page.getByRole("combobox", { name: "Workspace", exact: true }).click();
       await page.getByRole("option", { name: "Storefront team", exact: true }).click();
       await page.waitForURL(centralOrigin + path + scope);
       const visibility = page.getByRole("checkbox", { name: "Make test public", exact: true });
       assert.equal(await visibility.isChecked(), false);
-      const urlBounds = await page.getByRole("textbox", { name: "Website URL" }).boundingBox();
+      const urlBounds = await page.getByRole("textbox", { name: "URL", exact: true }).boundingBox();
       const visibilityBounds = await visibility.boundingBox();
       assert.ok(
         urlBounds && visibilityBounds && visibilityBounds.y >= urlBounds.y + urlBounds.height,
@@ -1030,7 +1030,7 @@ test("mounted run location gates pages and assets and uses central sign-in and s
       });
       assert.equal((await page.goto(centralOrigin + path)).status(), 200);
       await chooseEssentialOnly(page);
-      await page.getByRole("textbox", { name: "Website URL" }).fill(run.url);
+      await page.getByRole("textbox", { name: "URL", exact: true }).fill(run.url);
       await page.getByRole("button", { name: "Run test", exact: true }).click();
       await page.waitForURL(centralOrigin + progress);
       await page.getByText("Failed", { exact: true }).waitFor();
@@ -1082,7 +1082,7 @@ test("a signed-in retry keeps the same request ID and links to the saved result"
   assert.equal((await page.goto(origin + "/cbt/run")).status(), 200);
   await chooseEssentialOnly(page);
   const button = page.getByRole("button", { name: "Run test", exact: true });
-  await page.getByRole("textbox", { name: "Website URL" }).fill(run.url);
+  await page.getByRole("textbox", { name: "URL", exact: true }).fill(run.url);
   const advanced = page.getByText("Advanced settings", { exact: true });
   await advanced.click();
   await page.getByRole("tab", { name: "Throttling", exact: true }).click();
@@ -1318,12 +1318,31 @@ test("managed operator location requires an administrator and follows capture pu
           .then((labels) => labels.map((label) => label.trim())),
         ["Run Lighthouse audit", "Repeat view", "Make test public"],
       );
+      const extras = page.getByRole("group", { name: "Extra", exact: true });
+      assert.equal(await extras.getByRole("checkbox").count(), 3);
+      const helpText = [
+        ["Run Lighthouse audit", "One additional run unit per submitted test group. Audits the starting page separately in Chromium with a desktop preset and simulated throttling."],
+        ["Repeat view", "Run again with a warm browser cache. Each repeat view uses one additional run unit."],
+        ["Make test public", "Anyone with the link can view the report’s metrics and captured visuals."],
+      ];
+      for (const [label, description] of helpText) {
+        const help = extras.getByRole("button", { name: `About ${label}`, exact: true });
+        assert.equal(await help.textContent(), "?");
+        await help.click();
+        const tooltip = page.getByRole("tooltip");
+        await tooltip.waitFor({ state: "visible" });
+        assert.equal((await tooltip.textContent()).trim(), description);
+        assert.equal(await extras.getByRole("checkbox", { name: label, exact: true }).isChecked(), false);
+        await help.press("Escape");
+        await tooltip.waitFor({ state: "hidden" });
+      }
+      assert.equal(submissions, 0);
       assert.equal(
         await page.getByRole("spinbutton", { name: "Number of runs" }).isVisible(),
         false,
       );
       assert.equal(await page.getByRole("spinbutton", { name: "Width" }).isVisible(), false);
-      await page.getByRole("textbox", { name: "Website URL" }).fill(run.url);
+      await page.getByRole("textbox", { name: "URL", exact: true }).fill(run.url);
       await page.getByRole("textbox", { name: "Test name" }).fill(run.name);
       await summary.click();
       assert.deepEqual(await tabs.getByRole("tab").allTextContents(), [
