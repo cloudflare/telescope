@@ -432,9 +432,10 @@
   .advanced-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
   .legend-help { display: inline-flex; align-items: center; gap: var(--space-2); }
   .viewport-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .throttling-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .throttling-fields p { margin: 0; }
   fieldset { min-width: 0; margin: 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); }
   .charge-note { margin-bottom: 0; }
   .target { margin: 0; overflow-wrap: anywhere; }
-  @media (max-width: 700px) { .fields, .advanced-fields, .viewport-fields { grid-template-columns: 1fr; } }
+  @media (max-width: 700px) { .fields, .advanced-fields, .viewport-fields, .throttling-fields { grid-template-columns: 1fr; } }
 </style>

@@ -97,6 +97,15 @@ test('npm dev serves production CBT pages and the editable managed run form', { 
   assert.equal(await page.getByRole('tab', { name: 'Scripting (coming soon)', exact: true }).isDisabled(), true);
   await page.getByRole('tab', { name: 'Throttling', exact: true }).click();
   await page.getByRole('group', { name: 'Emulation', exact: true }).waitFor();
+  const throttlingFieldsets = page.locator('.throttling-fields > fieldset');
+  const viewportBounds = await throttlingFieldsets.nth(0).boundingBox();
+  const emulationBounds = await throttlingFieldsets.nth(1).boundingBox();
+  assert.equal(viewportBounds.y, emulationBounds.y, 'Viewport and Emulation align in one row.');
+  assert.ok(viewportBounds.x + viewportBounds.width <= emulationBounds.x);
+  const settingsHeight = (await page.locator('.advanced-settings').boundingBox()).height;
+  await page.getByRole('tab', { name: 'Browser', exact: true }).click();
+  assert.equal((await page.locator('.advanced-settings').boundingBox()).height, settingsHeight);
+  await page.getByRole('tab', { name: 'Throttling', exact: true }).click();
   const help = page.getByRole('button', { name: 'About CPU slowdown', exact: true });
   await help.focus();
   await page.getByRole('tooltip').waitFor();
@@ -109,6 +118,9 @@ test('npm dev serves production CBT pages and the editable managed run form', { 
     await page.screenshot({ path: join(process.env.CBT_DEV_SCREENSHOT_DIR, 'run-desktop.png'), fullPage: true });
   }
   await page.setViewportSize({ width: 390, height: 844 });
+  const mobileViewport = await throttlingFieldsets.nth(0).boundingBox();
+  const mobileEmulation = await throttlingFieldsets.nth(1).boundingBox();
+  assert.ok(mobileEmulation.y >= mobileViewport.y + mobileViewport.height, 'Narrow screens stack the fieldsets.');
   assert.equal(await page.locator('header.marketing-header').count(), 1);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   if (process.env.CBT_DEV_SCREENSHOT_DIR)

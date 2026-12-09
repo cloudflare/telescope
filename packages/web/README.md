@@ -194,6 +194,9 @@ in browser storage; the current sample records reset on reload or with **Reset
 Cross Browser Test (CBT) data**. Example empty and unavailable states use `_state=empty` and
 `_state=error` on Cross Browser Test (CBT) subpages.
 
+Run Test places Viewport and Emulation side by side on the Throttling tab,
+stacking them on narrow screens while retaining the shared advanced-tab height.
+
 Results lists start with a Filters panel and omit the separate page heading.
 The central Completed tab retains List/Grid views with a saved browser preference;
 Failed and Pending remain lists. Both Completed layouts use the same 25-row page.
