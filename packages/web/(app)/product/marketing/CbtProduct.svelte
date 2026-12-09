@@ -65,12 +65,6 @@
 
 <TelescopeApiMigration {publicBase} />
 
-<FeatureSection id="corridora" layout="columns" eyebrow="Part of Corridora" title="Use browser tests in your investigation."
-  description="Open your saved account reports in Cross Browser Test (CBT) or under Experience → Cross Browser Test (CBT) in the Corridora dashboard. Review a controlled browser capture alongside the evidence from your application.">
-  <FeatureCard title="Synthetic tests and real user monitoring" description="Cross Browser Test (CBT) measures a controlled browser run. Corridora RUM measures visits from real users. Use the two views to investigate a reported symptom and check the effect of a change."
-    link={{ label: 'Read the Cross Browser Test (CBT) guide', href: publicHref('/cbt/docs') }} />
-</FeatureSection>
-
 <FeatureSection id="getting-started" eyebrow="Choose your next step" title="Explore Cross Browser Test (CBT)."
   description="Create a Corridora account to run hosted tests and save reports. The location selector lists the browsers available at each location."
   footnote="Corridora browser testing uses Telescope by Cloudflare.">
