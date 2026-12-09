@@ -265,8 +265,8 @@ passes a live choice guard and expiry deadline to enforce validity at export.
 
 The managed form composes design-system `TelescopeCaptureControls`,
 `TelescopeAdvancedSettings`, script editor, CPU and quota controls. Requests and
-Browser tabs supplement runs, throttling, scripting and bulk. Agent version and
-device profiles come from bounded loopback health metadata; no controller token
+Browser tabs supplement runs, throttling, scripting and bulk. Device profiles
+come from bounded loopback health metadata; no controller token
 or host details reach the browser. Private settings stay in component memory,
 then the authenticated central queue, without browser-local persistence.
 

@@ -336,7 +336,7 @@
               <NumberField label="Number of runs" bind:value={runCount} min={1} max={TELESCOPE_MAX_RUN_COUNT} required disabled={busy}/>
               <NumberField label="Timeout" bind:value={timeout} min={1} max={120} unit="seconds" required disabled={busy}/>
             </div>
-            <TelescopeCaptureControls section="runs" bind:draft={captureDraft} agentVersion={agent.agentVersion} disabled={busy}/>
+            <TelescopeCaptureControls section="runs" bind:draft={captureDraft} disabled={busy}/>
           {/snippet}
           {#snippet throttling()}
             <div class="throttling-fields">

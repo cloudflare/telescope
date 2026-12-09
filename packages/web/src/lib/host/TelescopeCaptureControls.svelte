@@ -8,9 +8,9 @@
   import CheckboxField from '@corridora/design-system/components/CheckboxField.svelte';
   import { TELESCOPE_CONNECTIONS, type TelescopeDeviceProfile } from './telescope-capture-options.ts';
   import type { TelescopeCaptureDraft } from './telescope-capture-controls.ts';
-  let { draft = $bindable(), section, disabled = false, devices = [], agentVersion, illustrative = false }: {
+  let { draft = $bindable(), section, disabled = false, devices = [], illustrative = false }: {
     draft: TelescopeCaptureDraft; section: 'runs' | 'throttling' | 'requests' | 'browser' | 'scripting';
-    disabled?: boolean; devices?: TelescopeDeviceProfile[]; agentVersion?: string; illustrative?: boolean;
+    disabled?: boolean; devices?: TelescopeDeviceProfile[]; illustrative?: boolean;
   } = $props();
 </script>
 
@@ -18,8 +18,6 @@
   {#if section === 'runs'}
     <NumberField label="Filmstrip frame rate" bind:value={draft.frameRate} min={1} max={60} unit="FPS" required {disabled}/>
     <CheckboxField label="Debug logging" bind:checked={draft.debug} {disabled} hint="Configuration credentials are excluded from debug logs."/>
-    <TextField label="Agent package version" value={agentVersion || 'Unavailable'} readonly hint={illustrative ? 'Illustrative preview inventory.' : 'Version reported by this location’s installed agent.'}/>
-    <TextField label="Upload destination" value="Corridora" readonly hint="Results upload to Corridora and local captures are removed after verification."/>
   {:else if section === 'throttling'}
     <SelectField label="Emulated device" bind:value={draft.device} {disabled}
       options={[{ value: '', label: 'Browser default' }, ...devices.map(device => ({ value: device.name, label: `${device.name} · ${device.width} × ${device.height}` }))]}
