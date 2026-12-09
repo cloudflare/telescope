@@ -5,11 +5,11 @@
   const publicHref = (path: string) => publicBase ? new URL(path, publicBase).href : path;
 </script>
 
-<FeatureSection id="api-migration" eyebrow="Moving from the WebPageTest API?"
-  title="Same core metrics. Better UI and support."
+<FeatureSection id="api-migration" title="Moving from the WebPageTest API?"
   description={[
-    'Move your WebPageTest automation to the Telescope API for Cross Browser Test (CBT). Keep core performance metrics and familiar testing functionality, with a clearer reporting UI and direct Corridora support.',
-    'Run repeated tests, include repeat views, script a journey, request Lighthouse audits, and submit batches. Review metrics, waterfalls, filmstrips, and browser output together in CBT.',
+    'Move your WebPageTest automation to the Telescope API for Cross Browser Test (CBT). Keep core performance metrics and familiar testing functionality.',
+    'Run repeatable tests. Include repeat views, script a journey, request Lighthouse audits, and submit batches.',
+    'Import and check against WebPageTest results from day one.'
   ]}>
   <MarketingActions label="WebPageTest API migration" actions={[
     { label: 'Migrate to the Telescope API', href: publicHref('/docs/cbt/migrate-from-webpagetest'), tone: 'primary', icon: 'arrow-right' },

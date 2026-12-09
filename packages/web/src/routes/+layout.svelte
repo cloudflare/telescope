@@ -55,3 +55,7 @@
 
 {@render children()}
 <AnalyticsPreferences profileHref={data.profileHref}/>
+
+<style>
+  :global(:root) { --panel-header-bg: var(--dashboard-blue-wash); }
+</style>

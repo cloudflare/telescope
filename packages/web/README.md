@@ -169,7 +169,13 @@ the shared gateway must provide that routing. Use the same hostname consistently
 
 CBT owns its page compositions in `(app)/`. SvelteKit route adapters in
 `src/routes/` supply route data and render them. The app imports components,
-styles, and fonts from the installed `@corridora/design-system` library.
+styles, and fonts from the installed `@corridora/design-system` library. CBT panel
+headers use `var(--dashboard-blue-wash)` through the shared `--panel-header-bg` token.
+
+The CBT home lede uses `static/cbt/request-waterfall.png`, a screenshot of the
+shared waterfall renderer populated with an actual Chromium 149 page load of
+`https://app.corridora.ai/cbt` captured December 8, 2026. The image shows the first
+requests from that 55-request capture; it is not a performance benchmark.
 
 ## Local preview pages and sample behavior
 
@@ -194,15 +200,28 @@ in browser storage; the current sample records reset on reload or with **Reset
 Cross Browser Test (CBT) data**. Example empty and unavailable states use `_state=empty` and
 `_state=error` on Cross Browser Test (CBT) subpages.
 
-Run charges is the last subpanel inside Test setup and starts collapsed; invalid
+Run Test begins with Test setup and omits the separate page heading.
+
+Run count breakdown shows the calculated total runs in its header and is the
+last subpanel inside Test setup and starts collapsed; invalid
 charge settings expand it to show the error. Run test spans the width of the Extra
-fieldset directly beneath it.
+fieldset directly beneath it. Extra spans Test setup, with its checkboxes arranged
+inline and wrapping as needed on narrow screens. Label help icons appear as superscripts.
+
+Advanced settings uses the shared collapsible SubPanel component, starts
+collapsed, and opens the appropriate tab when form validation finds an invalid
+field. Expanded tab content retains the Throttling height.
 
 The Runs tab groups Number of runs and Enable debug logging under General,
 and Timeout and Filmstrip frame rate under Timing.
 
-Run Test places Viewport and Emulation side by side on the Throttling tab,
-stacking them on narrow screens while retaining the shared advanced-tab height.
+The Requests tab groups HTTP auth, headers, cookies, and host overrides under
+Request; blocked domains and URL substrings under Blocks; and response delays
+and their delivery method under Delays.
+
+All Advanced settings fieldsets stack vertically, including General/Timing,
+Viewport/Emulation, and Request/Blocks/Delays. The expanded tabs retain the shared
+height set by Throttling.
 
 Results lists start with a Filters panel and omit the separate page heading.
 The central Completed tab retains List/Grid views with a saved browser preference;

@@ -12,9 +12,11 @@
 
 <div class="run-check">
   <CheckboxField {label} bind:checked {disabled}/>
-  <Tooltip content={hint} label={`About ${label}`}/>
+  <sup class="check-help"><Tooltip content={hint} label={`About ${label}`}/></sup>
 </div>
 
 <style>
-  .run-check { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+  .run-check { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
+  .check-help { align-self: flex-start; font-size: inherit; line-height: 1; }
+  .check-help :global(.cx-tooltip) { top: -0.4em; vertical-align: super; }
 </style>

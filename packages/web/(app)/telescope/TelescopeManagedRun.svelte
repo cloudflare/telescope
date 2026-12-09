@@ -324,19 +324,17 @@
           onchange={next => void selectWorkspace(next)} hint="The selected workspace owns the results and uses its run allowance."/>
         <TelescopeRunAllowance {quota} loading={quotaLoading} error={quotaError} onretry={() => { quotaVersion++; }}/>
         <div class="fields">
-          <div class="url-fields">
-            <TextField label="URL" type="url" bind:value={target} maxlength={2048}
-              placeholder="https://example.com/" required disabled={busy}/>
-            <TelescopeRunChecks bind:lighthouse bind:repeatView bind:publicResult disabled={busy}/>
-            <div class="run-submit-action">
-              <ButtonGroup label="Test run" align="start">
-                <button type="submit" disabled={busy || !browserAvailable || !validCount || !validScript || !!captureSettingsError || !bulkValid || !extended.options}
-                  data-tone="primary">{busy ? 'Scheduling…' : 'Run test'}</button>
-              </ButtonGroup>
-            </div>
-          </div>
+          <TextField label="URL" type="url" bind:value={target} maxlength={2048}
+            placeholder="https://example.com/" required disabled={busy}/>
           <SelectField label="Browser" bind:value={browser} options={browsers} required disabled={busy || !browsers.length}/>
           <TextField label="Test name" bind:value={name} maxlength={120} placeholder="Optional" disabled={busy}/>
+        </div>
+        <TelescopeRunChecks bind:lighthouse bind:repeatView bind:publicResult disabled={busy}/>
+        <div class="run-submit-action">
+          <ButtonGroup label="Test run" align="start">
+            <button type="submit" disabled={busy || !browserAvailable || !validCount || !validScript || !!captureSettingsError || !bulkValid || !extended.options}
+              data-tone="primary">{busy ? 'Scheduling…' : 'Run test'}</button>
+          </ButtonGroup>
         </div>
         <TelescopeAdvancedSettings>
           {#snippet runs()}
@@ -436,17 +434,17 @@
 {/if}
 
 <style>
-  form, .options, .fields, .url-fields, .runs-fields, .run-options, .throttling-fields, .emulation-fields, .viewport-fields, .progress { display: grid; gap: var(--space-4); }
+  form, .options, .fields, .runs-fields, .run-options, .throttling-fields, .emulation-fields, .viewport-fields, .progress { display: grid; gap: var(--space-4); }
   .fields { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
-  .url-fields { gap: var(--space-2); }
   p, ul { color: var(--muted); }
   .legend-help { display: inline-flex; align-items: center; gap: var(--space-2); }
   .viewport-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .runs-fields, .throttling-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .runs-fields, .throttling-fields { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .throttling-fields p { margin: 0; }
   fieldset { min-width: 0; margin: 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); }
+  .options :global(.cx-tooltip:has(> .cx-tooltip-trigger)) { vertical-align: super; top: -0.4em; }
   .run-submit-action :global(button) { width: 100%; }
   .charge-note { margin-bottom: 0; }
   .target { margin: 0; overflow-wrap: anywhere; }
-  @media (max-width: 700px) { .fields, .runs-fields, .viewport-fields, .throttling-fields { grid-template-columns: 1fr; } }
+  @media (max-width: 700px) { .fields, .viewport-fields { grid-template-columns: 1fr; } }
 </style>

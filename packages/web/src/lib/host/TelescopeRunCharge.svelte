@@ -6,11 +6,12 @@
     workspaceName?: string;
     error?: string;
   } = $props();
+  const totalRuns = $derived(charge.total * count);
   let expanded = $state(false);
   $effect(() => { if (error) expanded = true; });
 </script>
 
-<SubPanel title="Run charges" collapsible bind:expanded subtitle={`When queued, the test reserves these units from the daily and monthly limits for ${workspaceName}, even if a step fails or is skipped.`}>
+<SubPanel title={`Run count breakdown (${totalRuns} ${totalRuns === 1 ? 'run' : 'runs'})`} collapsible bind:expanded subtitle={`When queued, the test reserves these units from the daily and monthly limits for ${workspaceName}, even if a step fails or is skipped.`}>
   {#if error}<p role="status">{error}</p>
   {:else}
     <dl class="charge-breakdown" aria-live="polite">
@@ -18,7 +19,7 @@
       <div><dt>Repeat views</dt><dd>{charge.repeatViews * count}</dd></div>
       <div><dt>Scripted navigations</dt><dd>{charge.navigations * count}</dd></div>
       <div><dt>Lighthouse audits</dt><dd>{(charge.audits ?? 0) * count}</dd></div>
-      <div><dt>Total run units</dt><dd>{charge.total * count}</dd></div>
+      <div><dt>Total run units</dt><dd>{totalRuns}</dd></div>
     </dl>
   {/if}
 </SubPanel>

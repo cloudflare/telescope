@@ -31,7 +31,7 @@
 </script>
 
 <svelte:head><title>{title} — Cross Browser Test (CBT) — Corridora</title></svelte:head>
-{#if view !== 'results' || id}
+{#if view !== 'run' && (view !== 'results' || id)}
 <header class="page-heading"><div><p class="eyebrow">Cross Browser Test (CBT) / {view === 'runs' ? 'Runs' : view === 'results' && id ? 'Results' : 'Workspace'}</p><h1>{title}</h1>{#if !selectingLocation}<p>{description}</p>{/if}</div>
 </header>
 {/if}

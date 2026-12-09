@@ -26,21 +26,36 @@
       options={[{ value: '', label: 'No throttling' }, ...TELESCOPE_CONNECTIONS.map(value => ({ value, label: value.toUpperCase() }))]}
       hint="Chromium browser emulation. Host CPU and RAM budgets are managed by the location."/>
   {:else if section === 'requests'}
-    <CheckboxField hintDisplay="tooltip" label="Use HTTP authentication" bind:checked={draft.authEnabled} {disabled}/>
-    {#if draft.authEnabled}<div class="fields">
-      <TextField hintDisplay="tooltip" label="HTTP username" bind:value={draft.username} {disabled} autocomplete="off"/>
-      <TextField hintDisplay="tooltip" label="HTTP password" type="password" bind:value={draft.password} {disabled} autocomplete="new-password" revealable/>
-      <TextField hintDisplay="tooltip" label="Authentication origin" bind:value={draft.authOrigin} {disabled} placeholder="Each target’s origin" hint="Leave blank to scope credentials to each bulk target’s origin."/>
-    </div>{/if}
-    <TextAreaField hintDisplay="tooltip" label="Request headers (JSON)" bind:value={draft.headers} {disabled} placeholder={'{"Accept-Language":"en-US"}'} hint="Sent to the tested website. These are private settings."/>
-    <TextAreaField hintDisplay="tooltip" label="Cookies (JSON)" bind:value={draft.cookies} {disabled} placeholder={'[{"name":"preference","value":"compact"}]'} hint="Omitted cookie scope uses each target URL."/>
-    <div class="fields">
-      <TextAreaField hintDisplay="tooltip" label="Blocked domains" bind:value={draft.blockDomains} {disabled} hint="Exact hostnames, separated by commas or new lines."/>
-      <TextAreaField hintDisplay="tooltip" label="Blocked URL substrings" bind:value={draft.block} {disabled} hint="Request URL substring matches, separated by commas or new lines."/>
+    <div class="request-fields">
+      <fieldset>
+        <legend>Request</legend>
+        <div class="request-options">
+          <CheckboxField hintDisplay="tooltip" label="Use HTTP auth" bind:checked={draft.authEnabled} {disabled}/>
+          {#if draft.authEnabled}<div class="fields">
+            <TextField hintDisplay="tooltip" label="HTTP username" bind:value={draft.username} {disabled} autocomplete="off"/>
+            <TextField hintDisplay="tooltip" label="HTTP password" type="password" bind:value={draft.password} {disabled} autocomplete="new-password" revealable/>
+            <TextField hintDisplay="tooltip" label="Authentication origin" bind:value={draft.authOrigin} {disabled} placeholder="Each target’s origin" hint="Leave blank to scope credentials to each bulk target’s origin."/>
+          </div>{/if}
+          <TextAreaField hintDisplay="tooltip" label="Headers (JSON)" bind:value={draft.headers} {disabled} placeholder={'{"Accept-Language":"en-US"}'} hint="Sent to the tested website. These are private settings."/>
+          <TextAreaField hintDisplay="tooltip" label="Cookies (JSON)" bind:value={draft.cookies} {disabled} placeholder={'[{"name":"preference","value":"compact"}]'} hint="Omitted cookie scope uses each target URL."/>
+          <TextAreaField hintDisplay="tooltip" label="Host overrides (JSON)" bind:value={draft.overrideHost} {disabled} placeholder={'{"www.example.com":"staging.example.org"}'} hint="Public DNS hostnames only. Managed address restrictions still apply."/>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Blocks</legend>
+        <div class="request-options">
+          <TextAreaField hintDisplay="tooltip" label="Domains" bind:value={draft.blockDomains} {disabled} hint="Exact hostnames to block, separated by commas or new lines."/>
+          <TextAreaField hintDisplay="tooltip" label="URLs" bind:value={draft.block} {disabled} hint="Request URL substring matches to block, separated by commas or new lines."/>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Delays</legend>
+        <div class="request-options">
+          <TextAreaField hintDisplay="tooltip" label="Response delays (JSON)" bind:value={draft.delay} {disabled} placeholder={'{".css$":2000,".js$":5000}'} hint="Bounded regular expressions mapped to milliseconds, up to 30000. No regex groups or backreferences."/>
+          <SelectField hintDisplay="tooltip" label="Delay method" bind:value={draft.delayUsing} {disabled} options={[{ value: 'continue', label: 'Continue · delay before request continues' }, { value: 'fulfill', label: 'Fulfill · delay delivering the fetched response' }]}/>
+        </div>
+      </fieldset>
     </div>
-    <TextAreaField hintDisplay="tooltip" label="Response delays (JSON)" bind:value={draft.delay} {disabled} placeholder={'{".css$":2000,".js$":5000}'} hint="Bounded regular expressions mapped to milliseconds, up to 30000. No regex groups or backreferences."/>
-    <SelectField hintDisplay="tooltip" label="Response delay method" bind:value={draft.delayUsing} {disabled} options={[{ value: 'continue', label: 'Continue · delay before request continues' }, { value: 'fulfill', label: 'Fulfill · delay delivering the fetched response' }]}/>
-    <TextAreaField hintDisplay="tooltip" label="Host overrides (JSON)" bind:value={draft.overrideHost} {disabled} placeholder={'{"www.example.com":"staging.example.org"}'} hint="Public DNS hostnames only. Managed address restrictions still apply."/>
   {:else if section === 'browser'}
     <CheckboxField hintDisplay="tooltip" label="Disable JavaScript" bind:checked={draft.disableJS} {disabled}/>
     <TextField hintDisplay="tooltip" label="User Agent override" bind:value={draft.userAgent} {disabled} maxlength={2048}/>
@@ -86,8 +101,11 @@
 </div>
 
 <style>
-  .capture-controls, .parameter { display: grid; gap: var(--space-4); min-width: 0; }
+  .capture-controls, .parameter, .request-options { display: grid; gap: var(--space-4); min-width: 0; }
   .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+  .request-fields { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-4); }
+  fieldset { min-width: 0; margin: 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); }
+  legend { padding-inline: var(--space-1); color: var(--ink); font-size: var(--font-size-ui); font-weight: 600; }
   .parameter { border-block-end: 1px solid var(--line); padding-block: var(--space-3); }
   button { justify-self: start; }
   @media (max-width: 650px) { .fields { grid-template-columns: 1fr; } }

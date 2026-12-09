@@ -2,6 +2,7 @@
   import { flushSync } from 'svelte';
   import type { Snippet } from 'svelte';
   import Tabs from '@corridora/design-system/components/Tabs.svelte';
+  import SubPanel from '@corridora/design-system/components/SubPanel.svelte';
   import Tooltip from '@corridora/design-system/components/Tooltip.svelte';
 
   let { runs, throttling, scripting, bulk, requests, browser }: {
@@ -23,6 +24,7 @@
     ...(bulk ? [{ id: 'bulk', label: 'Bulk testing', ariaLabel: 'Bulk testing (coming soon)', content: bulk, disabled: true }] : []),
   ]);
   let activeTab = $state('runs');
+  let expanded = $state(false);
   let comingSoonAnchor = $state<HTMLButtonElement | null>(null);
   let comingSoonOpen = $state(false);
   let revealingInvalid = false;
@@ -34,7 +36,7 @@
     comingSoonOpen = Boolean(comingSoonAnchor);
   }
 
-  function revealInvalid(event: Event & { currentTarget: HTMLDetailsElement }) {
+  function revealInvalid(event: Event) {
     if (revealingInvalid || !(event.target instanceof HTMLElement)) return;
     const tab = event.target.closest<HTMLElement>('[data-advanced-tab]')?.dataset.advancedTab;
     if (!tab || !tabs.some(option => option.id === tab && !option.disabled)) return;
@@ -42,15 +44,14 @@
     // Native form validation can report several fields during a single submission.
     revealingInvalid = true;
     setTimeout(() => { revealingInvalid = false; }, 0);
-    event.currentTarget.open = true;
-    flushSync(() => { activeTab = tab; });
+    flushSync(() => { expanded = true; activeTab = tab; });
   }
 </script>
 
 {#snippet emptyTrigger()}{/snippet}
 
-<details class="advanced-settings" oninvalidcapture={revealInvalid}>
-  <summary>Advanced settings</summary>
+<div class="advanced-settings" oninvalidcapture={revealInvalid}>
+  <SubPanel title="Advanced settings" collapsible bind:expanded>
   <div class="settings">
     <div class="advanced-tabs" role="presentation" onpointerover={showComingSoon}
       onpointerleave={() => comingSoonOpen = false} onfocusin={showComingSoon}
@@ -68,14 +69,12 @@
       {/each}
     </div>
   </div>
-</details>
+  </SubPanel>
+</div>
 
 <style>
-  details { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
-  .advanced-settings > summary { cursor: pointer; padding: var(--space-2) var(--space-3); background: var(--panel-header-bg); color: var(--ink); font-size: var(--font-size-ui); font-weight: 600; line-height: var(--line-height-ui); border-radius: inherit; }
-  .advanced-settings > summary:focus-visible { outline: var(--control-focus-outline); outline-offset: 2px; }
-  details[open] > summary { border-bottom: 1px solid var(--panel-header-border); border-end-start-radius: 0; border-end-end-radius: 0; }
-  .settings { min-width: 0; padding: var(--space-3); }
+  .advanced-settings { min-width: 0; }
+  .settings { display: grid; gap: var(--space-3); min-width: 0; }
   .tab-panels { position: relative; min-width: 0; }
   .cx-tab-panel { position: absolute; inset: 0; overflow: auto; }
   .cx-tab-panel:not([hidden]) { display: grid; align-content: start; gap: var(--space-4); }

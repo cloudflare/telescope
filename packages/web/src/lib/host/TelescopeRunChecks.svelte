@@ -24,5 +24,5 @@
 <style>
   .run-checks { min-width: 0; margin: 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); }
   legend { padding-inline: var(--space-1); color: var(--ink); font-size: var(--font-size-ui); font-weight: 600; }
-  .checks { display: grid; gap: var(--space-3); }
+  .checks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
 </style>
