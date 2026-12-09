@@ -348,8 +348,13 @@
                 </div>
                 <p>Each dimension overrides the device profile or browser default independently.</p>
               </fieldset>
-              <TelescopeCpuOptions bind:value={cpuThrottle} available={cpuEmulationAvailable} max={TELESCOPE_MAX_CPU_THROTTLE} disabled={busy}/>
-              <TelescopeCaptureControls section="throttling" bind:draft={captureDraft} devices={agent.devices} disabled={busy}/>
+              <fieldset>
+                <legend>Emulation</legend>
+                <div class="emulation-fields">
+                  <TelescopeCpuOptions bind:value={cpuThrottle} available={cpuEmulationAvailable} max={TELESCOPE_MAX_CPU_THROTTLE} disabled={busy}/>
+                  <TelescopeCaptureControls section="throttling" bind:draft={captureDraft} devices={agent.devices} disabled={busy}/>
+                </div>
+              </fieldset>
             </div>
           {/snippet}
           {#snippet requests()}<TelescopeCaptureControls section="requests" bind:draft={captureDraft} disabled={busy}/>{/snippet}
@@ -420,7 +425,7 @@
 {/if}
 
 <style>
-  form, .options, .fields, .url-fields, .advanced-fields, .throttling-fields, .viewport-fields, .progress { display: grid; gap: var(--space-4); }
+  form, .options, .fields, .url-fields, .advanced-fields, .throttling-fields, .emulation-fields, .viewport-fields, .progress { display: grid; gap: var(--space-4); }
   .fields { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
   .url-fields { gap: var(--space-2); }
   p, ul { color: var(--muted); }

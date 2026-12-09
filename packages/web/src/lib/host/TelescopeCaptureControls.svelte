@@ -19,10 +19,10 @@
     <NumberField label="Filmstrip frame rate" bind:value={draft.frameRate} min={1} max={60} unit="FPS" required {disabled}/>
     <CheckboxField label="Debug logging" bind:checked={draft.debug} {disabled} hint="Configuration credentials are excluded from debug logs."/>
   {:else if section === 'throttling'}
-    <SelectField label="Emulated device" bind:value={draft.device} {disabled}
+    <SelectField label="Device" bind:value={draft.device} {disabled}
       options={[{ value: '', label: 'Browser default' }, ...devices.map(device => ({ value: device.name, label: `${device.name} · ${device.width} × ${device.height}` }))]}
       hint={illustrative ? 'Illustrative Playwright profiles. Emulation does not use a physical device.' : 'Installed Playwright profiles. Safari uses WebKit on Linux; emulation does not use a physical device.'}/>
-    <SelectField label="Browser network profile" bind:value={draft.connectionType} {disabled}
+    <SelectField label="Browser Network profile" bind:value={draft.connectionType} {disabled}
       options={[{ value: '', label: 'No throttling' }, ...TELESCOPE_CONNECTIONS.map(value => ({ value, label: value.toUpperCase() }))]}
       hint="Chromium browser emulation. Host CPU and RAM budgets are managed by the location."/>
   {:else if section === 'requests'}

@@ -1065,7 +1065,7 @@ test("a signed-in retry keeps the same request ID and links to the saved result"
   const advanced = page.getByText("Advanced settings", { exact: true });
   await advanced.click();
   await page.getByRole("tab", { name: "Throttling", exact: true }).click();
-  const cpu = page.getByRole("spinbutton", { name: "CPU slowdown (emulated)" });
+  const cpu = page.getByRole("spinbutton", { name: "CPU slowdown" });
   await cpu.fill("2.5");
   await page.getByRole("combobox", { name: "Browser", exact: true }).click();
   const browserOptions = page.getByRole("listbox", { name: "Browser suggestions", exact: true });
@@ -1399,7 +1399,7 @@ test("managed operator location requires an administrator and follows capture pu
       await throttling.getByRole("spinbutton", { name: "Width" }).fill("1280");
       assert.ok(await start.isEnabled());
       await throttling.getByRole("spinbutton", { name: "Height" }).fill("720");
-      await throttling.getByRole("spinbutton", { name: "CPU slowdown (emulated)" }).fill("2.5");
+      await throttling.getByRole("spinbutton", { name: "CPU slowdown" }).fill("2.5");
       assert.equal(
         await throttling
           .getByText("1 uses normal CPU speed. 2 uses 1/2 normal CPU speed.", { exact: true })
