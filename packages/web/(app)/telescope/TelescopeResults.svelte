@@ -78,9 +78,7 @@
 {/snippet}
 
 <div class="results-workspace">
-  {#if workspace.anonymousResults.length}<p>Runs saved in this browser appear after account results. They stay here unless you choose to sync them during signup.</p>{/if}
-  {#if workspace.libraryNotice}<p role="status">{workspace.libraryNotice} Browser history is still available below.</p>{/if}
-  <Panel title="Find a result">
+  <Panel title="Filters">
     <form onsubmit={filter}>
       <div class="result-filters">
         <TextField label="Search results" type="search" bind:value={query} placeholder="Test name or URL"/>
@@ -91,6 +89,8 @@
     </form>
   </Panel>
 
+  {#if workspace.anonymousResults.length}<p>Runs saved in this browser appear after account results. They stay here unless you choose to sync them during signup.</p>{/if}
+  {#if workspace.libraryNotice}<p role="status">{workspace.libraryNotice} Browser history is still available below.</p>{/if}
   <div class="result-toolbar"><p aria-live="polite">{results.length} {results.length === 1 ? 'result' : 'results'}<span> · Times in Europe/Amsterdam</span></p>
     <ButtonGroup label="Results layout" compact>
       <button type="button" aria-pressed={workspace.layout === 'list'} data-tone={workspace.layout === 'list' ? 'primary' : undefined} onclick={() => workspace.layout = 'list'}>List</button>

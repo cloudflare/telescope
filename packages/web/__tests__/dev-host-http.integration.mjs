@@ -118,6 +118,9 @@ test('npm dev serves production CBT pages and the editable managed run form', { 
   assert.equal((await submission).status(), 501);
   await page.getByText('Local development uses fixture data. Browser tests are not executed or submitted to production.', { exact: true }).waitFor();
   assert.equal((await page.goto(`${origin}/cbt/results`)).status(), 200);
+  assert.equal(await page.locator('.page-heading').count(), 0);
+  assert.equal(await page.locator('.telescope-history .history-controls').getByRole('heading', { name: 'Filters', exact: true }).count(), 1);
+  assert.equal(await page.getByText('Your Cross Browser Test (CBT) test runs', { exact: true }).count(), 0);
   assert.equal(await page.getByText('Design preview', { exact: true }).count(), 0);
   await page.waitForLoadState('networkidle');
   await page.setViewportSize({ width: 1280, height: 900 });

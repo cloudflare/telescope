@@ -31,9 +31,10 @@
 </script>
 
 <svelte:head><title>{title} — Cross Browser Test (CBT) — Corridora</title></svelte:head>
+{#if view !== 'results' || id}
 <header class="page-heading"><div><p class="eyebrow">Cross Browser Test (CBT) / {view === 'runs' ? 'Runs' : view === 'results' && id ? 'Results' : 'Workspace'}</p><h1>{title}</h1>{#if !selectingLocation}<p>{description}</p>{/if}</div>
-  {#if view === 'results' && !id}<ButtonGroup label="Create a result" compact>{#if !page.data.localControllerEnabled}<a href="/cbt/upload">Upload</a>{/if}<a href={page.data.runTestHref} data-tone="signal">Run a test</a></ButtonGroup>{/if}
 </header>
+{/if}
 
 {#if page.data.localControllerEnabled && view === 'results' && id && workspace.isBrowserResult(id) && result}
   <TelescopeReport {result}/>

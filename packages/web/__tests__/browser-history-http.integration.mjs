@@ -91,6 +91,8 @@ test('anonymous history survives reload; signup Keep stays local and Yes imports
     }, count);
     await open(page, '/cbt/results');
     await page.reload({ waitUntil: 'networkidle' });
+    assert.equal(await page.locator('.page-heading').count(), 0);
+    assert.equal(await page.locator('.results-workspace > section').first().getByRole('heading', { name: 'Filters', exact: true }).count(), 1);
     assert.equal(await page.getByRole('table', { name: 'Saved Cross Browser Test (CBT) results', exact: true }).locator('tbody tr').count(), count);
     await page.getByRole('link', { name: 'Local capture 1', exact: true }).click();
     await page.getByText('Saved in this browser only. This run has not been uploaded to your account.', { exact: true }).waitFor();

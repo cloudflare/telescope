@@ -194,6 +194,8 @@ in browser storage; the current sample records reset on reload or with **Reset
 Cross Browser Test (CBT) data**. Example empty and unavailable states use `_state=empty` and
 `_state=error` on Cross Browser Test (CBT) subpages.
 
+Results lists start with a Filters panel and omit the separate page heading.
+
 ## Result report components
 
 The report implementation lives in `(app)/product/telescope`. Each host
