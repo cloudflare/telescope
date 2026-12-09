@@ -26,16 +26,14 @@
       options={[{ value: '', label: 'No throttling' }, ...TELESCOPE_CONNECTIONS.map(value => ({ value, label: value.toUpperCase() }))]}
       hint="Chromium browser emulation. Host CPU and RAM budgets are managed by the location."/>
   {:else if section === 'requests'}
+    <CheckboxField label="Use HTTP authentication" bind:checked={draft.authEnabled} {disabled}/>
+    {#if draft.authEnabled}<div class="fields">
+      <TextField label="HTTP username" bind:value={draft.username} {disabled} autocomplete="off"/>
+      <TextField label="HTTP password" type="password" bind:value={draft.password} {disabled} autocomplete="new-password" revealable/>
+      <TextField label="Authentication origin" bind:value={draft.authOrigin} {disabled} placeholder="Each target’s origin" hint="Leave blank to scope credentials to each bulk target’s origin."/>
+    </div>{/if}
     <TextAreaField label="Request headers (JSON)" bind:value={draft.headers} {disabled} placeholder={'{"Accept-Language":"en-US"}'} hint="Sent to the tested website. These are private settings."/>
     <TextAreaField label="Cookies (JSON)" bind:value={draft.cookies} {disabled} placeholder={'[{"name":"preference","value":"compact"}]'} hint="Omitted cookie scope uses each target URL."/>
-    <Panel title="HTTP basic authentication" variant="nested">
-      <CheckboxField label="Use HTTP authentication" bind:checked={draft.authEnabled} {disabled}/>
-      {#if draft.authEnabled}<div class="fields">
-        <TextField label="HTTP username" bind:value={draft.username} {disabled} autocomplete="off"/>
-        <TextField label="HTTP password" type="password" bind:value={draft.password} {disabled} autocomplete="new-password" revealable/>
-        <TextField label="Authentication origin" bind:value={draft.authOrigin} {disabled} placeholder="Each target’s origin" hint="Leave blank to scope credentials to each bulk target’s origin."/>
-      </div>{/if}
-    </Panel>
     <div class="fields">
       <TextAreaField label="Blocked domains" bind:value={draft.blockDomains} {disabled} hint="Exact hostnames, separated by commas or new lines."/>
       <TextAreaField label="Blocked URL substrings" bind:value={draft.block} {disabled} hint="Request URL substring matches, separated by commas or new lines."/>
