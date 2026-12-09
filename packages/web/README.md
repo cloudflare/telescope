@@ -35,7 +35,10 @@ startup and gives the command for choosing another port.
 Node and OpenSSL are required. Both Vite servers and the fixture API listen only
 on loopback. The API uses a temporary local certificate trusted only by the dev
 processes. The dev host supplies a local developer identity, empty saved history,
-and sample quota. Submissions show an explicit fixture message; no browser tests
+and sample quota. Set `CBT_DEV_HISTORY_FIXTURES=true` to populate all three Test
+Results tabs with local sample rows for filter and pagination review, plus a
+private report at `/cbt/results/2026_12_08_12_00_00_00000000-0000-4000-8000-000000000901?view=owner`
+for reviewing the Share confirmation. Visibility changes stay in fixture memory. Submissions show an explicit fixture message; no browser tests
 are executed or submitted to production. Stopping the command stops its child
 servers and removes the temporary certificate.
 

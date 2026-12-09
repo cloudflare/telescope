@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { test } from 'node:test';
 import { chromium } from 'playwright';
+import { DEVELOPMENT_REPORT } from '../scripts/dev-fixtures.mjs';
 
 async function runLauncher(port) {
   const child = spawn(process.execPath, ['scripts/dev.mjs', '--port', String(port)], {
@@ -38,7 +39,7 @@ test('npm dev serves production CBT pages and the editable managed run form', { 
   await new Promise(resolve => reservation.close(resolve));
   const origin = `http://127.0.0.1:${port}`;
   const dev = spawn(process.execPath, ['scripts/dev.mjs', '--port', String(port)], {
-    cwd: new URL('../', import.meta.url), stdio: ['ignore', 'pipe', 'pipe'],
+    cwd: new URL('../', import.meta.url), env: { ...process.env, CBT_DEV_HISTORY_FIXTURES: 'true' }, stdio: ['ignore', 'pipe', 'pipe'],
   });
   let logs = '';
   for (const stream of [dev.stdout, dev.stderr]) stream.on('data', chunk => { logs = (logs + chunk).slice(-24_000); });
@@ -118,6 +119,95 @@ test('npm dev serves production CBT pages and the editable managed run form', { 
   await page.getByText('Local development uses fixture data. Browser tests are not executed or submitted to production.', { exact: true }).waitFor();
   assert.equal((await page.goto(`${origin}/cbt/results`)).status(), 200);
   assert.equal(await page.getByText('Design preview', { exact: true }).count(), 0);
+  await page.waitForLoadState('networkidle');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const completed = page.getByRole('tabpanel', { name: 'Completed', exact: true });
+  await completed.getByRole('table').waitFor();
+  assert.equal(await completed.getByRole('row').count(), 26);
+  const resultTabs = page.getByRole('tablist', { name: 'Test results', exact: true });
+  await resultTabs.getByRole('tab', { name: 'Pending (31)', exact: true }).click();
+  await page.waitForURL(url => url.searchParams.get('tab') === 'pending');
+  const pending = page.getByRole('tabpanel', { name: 'Pending (31)', exact: true });
+  await pending.getByRole('table').waitFor();
+  assert.equal(await pending.getByRole('row').count(), 26);
+  await pending.getByRole('link', { name: 'Next', exact: true }).click();
+  await page.waitForURL(url => url.searchParams.get('pending_offset') === '25');
+  assert.equal(await pending.getByRole('row').count(), 7);
+  assert.equal(await pending.getByRole('link', { name: 'Next', exact: true }).count(), 0);
+  await resultTabs.getByRole('tab', { name: 'Failed', exact: true }).click();
+  await page.waitForURL(url => url.searchParams.get('tab') === 'failed');
+  const failed = page.getByRole('tabpanel', { name: 'Failed', exact: true });
+  await failed.getByRole('table').waitFor();
+  assert.equal(await failed.getByRole('row').count(), 26);
+  await failed.getByRole('link', { name: 'Next', exact: true }).click();
+  await page.waitForURL(url => url.searchParams.get('run_offset') === '25');
+  assert.equal(await failed.getByRole('row').count(), 7);
+  await page.getByRole('combobox', { name: 'Browser', exact: true }).click();
+  for (const name of ['Chromium', 'Google Chrome', 'Google Chrome Beta', 'Chrome Canary', 'Microsoft Edge', 'Firefox', 'Safari (WebKit)'])
+    assert.equal(await page.getByRole('option', { name, exact: true }).count(), 1);
+  await page.getByRole('option', { name: 'All browsers', exact: true }).click();
+  await page.getByRole('searchbox', { name: 'Test', exact: true }).fill('Name-only needle');
+  await page.getByRole('button', { name: 'Apply filters', exact: true }).click();
+  await page.waitForURL(url => url.searchParams.get('url') === 'Name-only needle');
+  assert.equal(await failed.getByRole('table').count(), 0, 'Names must not match the URL-only filter.');
+  await page.getByRole('searchbox', { name: 'Test', exact: true }).fill('target.example');
+  await page.getByRole('button', { name: 'Apply filters', exact: true }).click();
+  await page.waitForURL(url => url.searchParams.get('url') === 'target.example');
+  assert.equal(await failed.getByRole('row').count(), 26);
+  await failed.getByRole('link', { name: 'Next', exact: true }).click();
+  await page.waitForURL(url => url.searchParams.get('run_offset') === '25');
+  assert.equal(await failed.getByRole('row').count(), 2);
+  assert.equal(new URL(page.url()).searchParams.get('url'), 'target.example');
+  await page.getByRole('button', { name: '30 Min', exact: true }).click();
+  await page.waitForURL(url => url.searchParams.get('from') === '30m');
+  assert.equal(new URL(page.url()).searchParams.has('run_offset'), false);
+  assert.equal(new URL(page.url()).searchParams.get('url'), 'target.example');
+  await page.getByRole('combobox', { name: 'Status', exact: true }).click();
+  await page.getByRole('option', { name: 'Scheduled', exact: true }).click();
+  await page.getByRole('button', { name: 'Apply filters', exact: true }).click();
+  await page.waitForURL(url => url.searchParams.get('tab') === 'pending' && url.searchParams.get('status') === 'scheduled');
+  await page.getByRole('tabpanel', { name: 'Pending (26)', exact: true }).getByRole('table').waitFor();
+  if (process.env.CBT_DEV_SCREENSHOT_DIR)
+    await page.screenshot({ path: join(process.env.CBT_DEV_SCREENSHOT_DIR, 'results-desktop.png'), fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  if (process.env.CBT_DEV_SCREENSHOT_DIR)
+    await page.screenshot({ path: join(process.env.CBT_DEV_SCREENSHOT_DIR, 'results-mobile.png') });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  assert.equal((await page.goto(`${origin}/cbt/results/${DEVELOPMENT_REPORT}?view=owner`)).status(), 200);
+  await page.waitForLoadState('networkidle');
+  const navigation = page.getByRole('group', { name: 'Result navigation', exact: true });
+  assert.deepEqual(await navigation.locator(':scope > a, :scope > button').allTextContents(), ['Back to results list', 'Share']);
+  const visibilityRequests = [];
+  let rejectSharing = true;
+  await page.route('**/api/cbt/tests/*/visibility', route => {
+    visibilityRequests.push(route.request().postDataJSON());
+    return rejectSharing ? route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ message: 'Sharing is temporarily unavailable.' }) }) : route.continue();
+  });
+  await navigation.getByRole('button', { name: 'Share', exact: true }).click();
+  const sharing = page.getByRole('dialog', { name: 'Share report', exact: true });
+  await sharing.getByText('This will make the test public, is this good with you?', { exact: true }).waitFor();
+  assert.equal(await sharing.getByRole('textbox', { name: 'Public report link', exact: true }).count(), 0);
+  await sharing.getByRole('button', { name: 'Cancel', exact: true }).click();
+  assert.deepEqual(visibilityRequests, []);
+  await navigation.getByRole('button', { name: 'Share', exact: true }).click();
+  await sharing.getByRole('button', { name: 'Make public', exact: true }).click();
+  await sharing.getByText('Sharing is temporarily unavailable.', { exact: true }).waitFor();
+  assert.equal(await sharing.getByRole('textbox', { name: 'Public report link', exact: true }).count(), 0);
+  rejectSharing = false;
+  await sharing.getByRole('button', { name: 'Make public', exact: true }).click();
+  await sharing.getByRole('textbox', { name: 'Public report link', exact: true }).waitFor();
+  assert.deepEqual(visibilityRequests, [{ publicResult: true, visibilityRevision: 0 }, { publicResult: true, visibilityRevision: 0 }]);
+  if (process.env.CBT_DEV_SCREENSHOT_DIR)
+    await page.screenshot({ path: join(process.env.CBT_DEV_SCREENSHOT_DIR, 'report-share.png') });
+  await sharing.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.reload();
+  await page.waitForLoadState('networkidle');
+  await navigation.getByRole('button', { name: 'Share', exact: true }).click();
+  await sharing.getByRole('textbox', { name: 'Public report link', exact: true }).waitFor();
+  assert.equal(await sharing.getByRole('button', { name: 'Make public', exact: true }).count(), 0);
+  assert.equal(visibilityRequests.length, 2, 'An already-public report must not request another visibility change.');
+  await sharing.getByRole('button', { name: 'Close', exact: true }).click();
   assert.equal((await page.goto(`${origin}/cbt/demo`)).status(), 200);
   await page.getByRole('heading', { name: 'Cross-browser testing demo', exact: true }).waitFor();
   assert.equal(await page.locator('[name="turnstile_token"], .cf-turnstile').count(), 0);

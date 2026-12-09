@@ -8,6 +8,8 @@ const profiles = Object.entries(devices).map(([name, device]) => ({
   name, browser: { chromium: 'chrome', firefox: 'firefox', webkit: 'safari' }[device.defaultBrowserType],
   width: device.viewport.width, height: device.viewport.height, isMobile: device.isMobile,
 }));
+const sharedReports = new Set();
+export const DEVELOPMENT_REPORT = '2026_12_08_12_00_00_00000000-0000-4000-8000-000000000901';
 
 /** Local data for the production page components; never relays to a live service. */
 export function developmentApi(request, response) {
@@ -36,8 +38,64 @@ export function developmentApi(request, response) {
       monthly: { limit: '1000', used: 0, resetsAt: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)).toISOString() },
     } });
   }
-  if (['tests', 'pending-tests', 'run-history'].some(name => path === `/web/api/v1/cbt/${name}`))
-    return json({ userId: DEVELOPMENT_USER, runs: [], total: 0, limit: 20, offset: 0, hasMore: false });
+  if (process.env.CBT_DEV_HISTORY_FIXTURES === 'true') {
+    const reportPath = `/web/api/v1/cbt/tests/${DEVELOPMENT_REPORT}`;
+    const publicPath = `/web/api/v1/cbt/public/tests/${DEVELOPMENT_REPORT}`;
+    if (path === reportPath + '/visibility' && request.method === 'PATCH') {
+      let body = '';
+      request.on('data', chunk => { body += chunk; });
+      request.on('end', () => {
+        const input = JSON.parse(body);
+        if (input.publicResult !== true || input.visibilityRevision !== 0)
+          return json({ message: 'Sharing changed. Refresh this report.' }, 409);
+        sharedReports.add(DEVELOPMENT_REPORT);
+        json({ testId: DEVELOPMENT_REPORT, isPublic: true, visibilityRevision: 1 });
+      });
+      return;
+    }
+    if (path === reportPath || path === publicPath) {
+      if (path === publicPath && !sharedReports.has(DEVELOPMENT_REPORT)) return json({ error: 'not_found' }, 404);
+      const metrics = { lcp: 1250, cls: 0, fcp: 850, ttfb: 150, load: 1600 };
+      return json({ userId: DEVELOPMENT_USER, result: {
+        id: DEVELOPMENT_REPORT, name: 'Local sharing review', description: '', url: 'https://example.test/',
+        capturedAt: '2026-12-08T12:00:00Z', browser: 'chromium', browserVersion: '142', agent: 'Local development',
+        viewport: '1440 × 900', network: 'Unthrottled', timeout: 30000, advanced: {}, source: 'agent',
+        screenshot: null, hasVideo: false, sample: false, metrics, traceId: null,
+        isPublic: sharedReports.has(DEVELOPMENT_REPORT), visibilityRevision: sharedReports.has(DEVELOPMENT_REPORT) ? 1 : 0,
+        summary: { version: 1, provenance: 'native', scope: 'navigation', availability: 'partial', metrics,
+          definitions: { cls: 'session-window', ttfb: 'navigation-to-response-start', load: 'navigation-to-load-end', transferBytes: 'har-observed-transfer' } },
+        artifactSource: { baseUrl: path + '/artifacts/', files: [] },
+      } });
+    }
+  }
+  if (['tests', 'pending-tests', 'run-history'].some(name => path === `/web/api/v1/cbt/${name}`)) {
+    let runs = [];
+    if (process.env.CBT_DEV_HISTORY_FIXTURES === 'true') {
+      const kind = path.split('/').at(-1);
+      runs = Array.from({ length: 31 }, (_, index) => {
+        const uuid = `00000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`;
+        const capturedAt = new Date(Date.now() - 120_000 - (index + 1) * 1000).toISOString();
+        return {
+          id: kind === 'tests' ? `${capturedAt.slice(0, 10).replaceAll('-', '_')}_12_00_00_${uuid}` : uuid,
+          name: 'Name-only needle', url: `https://${index < 26 ? 'target' : 'another'}.example/case/${index + 1}`,
+          browser: index % 2 ? 'chrome' : 'chromium', location: 'Local development', locationSlug: 'local',
+          createdAt: capturedAt, capturedAt, finishedAt: capturedAt, runNumber: null,
+          status: kind === 'tests' ? 'completed' : kind === 'run-history' ? index === 30 ? 'cancelled' : 'failed' : 'scheduled',
+          cancelRequested: false, sample: true,
+        };
+      });
+      const params = new URL(request.url, 'https://localhost').searchParams;
+      runs = runs.filter(run => (!params.get('url') || run.url.toLowerCase().includes(params.get('url').toLowerCase()))
+        && (!params.get('browser') || run.browser === params.get('browser'))
+        && (!params.get('status') || run.status === params.get('status'))
+        && (!params.get('from') || Date.parse(run.createdAt) >= Date.parse(params.get('from')))
+        && (!params.get('to') || Date.parse(run.createdAt) < Date.parse(params.get('to'))));
+    }
+    const params = new URL(request.url, 'https://localhost').searchParams;
+    const limit = Number(params.get('limit')) || 25, offset = Number(params.get('offset')) || 0;
+    return json({ userId: DEVELOPMENT_USER, runs: runs.slice(offset, offset + limit), total: runs.length,
+      limit, offset, hasMore: offset + limit < runs.length });
+  }
   if (request.method === 'POST' && /^\/web\/api\/v1\/cbt\/(runs|batches)(?:\/|$)/.test(path))
     return json({ error: DEVELOPMENT_SUBMISSION_ERROR }, 501);
   return json({ error: 'This operation is not available in the local development fixture.' }, 404);
