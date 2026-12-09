@@ -44,11 +44,11 @@
     <SelectField label="Response delay method" bind:value={draft.delayUsing} {disabled} options={[{ value: 'continue', label: 'Continue · delay before request continues' }, { value: 'fulfill', label: 'Fulfill · delay delivering the fetched response' }]}/>
     <TextAreaField label="Host overrides (JSON)" bind:value={draft.overrideHost} {disabled} placeholder={'{"www.example.com":"staging.example.org"}'} hint="Public DNS hostnames only. Managed address restrictions still apply."/>
   {:else if section === 'browser'}
-    <TextAreaField label="Chromium flags" bind:value={draft.flags} {disabled} hint="Supported managed flags only, separated by commas or new lines: --disable-extensions, --disable-background-networking, --disable-renderer-backgrounding, --disable-background-timer-throttling, --disable-backgrounding-occluded-windows, --hide-scrollbars, --force-prefers-reduced-motion, --force-color-profile=srgb, --lang=en-US."/>
-    <TextAreaField label="Firefox preferences (JSON)" bind:value={draft.firefoxPrefs} {disabled} placeholder={'{"network.trr.mode":2}'} hint="Firefox only. Supported preferences cover TRR mode, tracking protection, disk/memory cache, accepted languages and color scheme."/>
+    <CheckboxField label="Disable JavaScript" bind:checked={draft.disableJS} {disabled}/>
     <TextField label="User Agent override" bind:value={draft.userAgent} {disabled} maxlength={2048}/>
     <TextField label="Append to browser User Agent" bind:value={draft.agentExtra} {disabled} maxlength={2048} hint="Takes precedence over the override. Tokens: %TESTID%, %RUN%, %CACHED%, %VERSION%."/>
-    <CheckboxField label="Disable JavaScript" bind:checked={draft.disableJS} {disabled}/>
+    <TextAreaField label="Chrome flags" bind:value={draft.flags} {disabled} hint="Supported managed flags only, separated by commas or new lines: --disable-extensions, --disable-background-networking, --disable-renderer-backgrounding, --disable-background-timer-throttling, --disable-backgrounding-occluded-windows, --hide-scrollbars, --force-prefers-reduced-motion, --force-color-profile=srgb, --lang=en-US."/>
+    <TextAreaField label="Firefox preferences (JSON)" bind:value={draft.firefoxPrefs} {disabled} placeholder={'{"network.trr.mode":2}'} hint="Firefox only. Supported preferences cover TRR mode, tracking protection, disk/memory cache, accepted languages and color scheme."/>
   {:else}
     <Panel title="Variables" variant="nested">
       <p>Script built-ins: <code>%URL%</code>, <code>%HOST%</code>, <code>%ORIGIN%</code>, <code>%TEST_ID%</code>. Use <code>%%</code> for a literal percent sign. Named parameters use <code>%name%</code>.</p>
