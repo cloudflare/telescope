@@ -8,6 +8,28 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { test } from 'node:test';
 import { chromium } from 'playwright';
 
+async function runLauncher(port) {
+  const child = spawn(process.execPath, ['scripts/dev.mjs', '--port', String(port)], {
+    cwd: new URL('../', import.meta.url), stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let output = '';
+  for (const stream of [child.stdout, child.stderr]) stream.on('data', chunk => { output += chunk; });
+  const [code] = await once(child, 'exit');
+  return { code, output };
+}
+
+test('an occupied port fails before launching apps and explains how to choose another port', { timeout: 10_000 }, async t => {
+  const occupied = createServer(socket => socket.end('HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n'));
+  occupied.listen(0, '127.0.0.1');
+  await once(occupied, 'listening');
+  t.after(() => occupied.close());
+  const { code, output } = await runLauncher(occupied.address().port);
+  assert.equal(code, 1);
+  assert.match(output, /already in use/);
+  assert.match(output, /npm run dev -- --port/);
+  assert.doesNotMatch(output, /dev-server\.mjs|Node\.js|dev server exited/);
+});
+
 test('npm dev serves production CBT pages and the editable managed run form', { timeout: 120_000 }, async t => {
   const reservation = createServer();
   reservation.listen(0, '127.0.0.1');
@@ -28,6 +50,10 @@ test('npm dev serves production CBT pages and the editable managed run form', { 
     assert.ok(attempt < 200, logs);
     await delay(250);
   }
+  const repeated = await runLauncher(port);
+  assert.equal(repeated.code, 0, repeated.output);
+  assert.match(repeated.output, /CBT is already running/);
+  assert.equal((await fetch(`${origin}/__cbt_dev`)).status, 200);
   const browser = await chromium.launch({ channel: 'chrome' });
   t.after(() => browser.close());
   const context = await browser.newContext();

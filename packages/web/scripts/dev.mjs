@@ -16,6 +16,28 @@ const port = Number(values.port);
 if (!Number.isSafeInteger(port) || port < 1 || port > 65535) throw new Error('Choose a valid --port.');
 const web = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dashboard = resolve(process.env.CBT_DASHBOARD_PATH || join(web, '../../../app.corridora/src/web/dash'));
+const origin = `http://127.0.0.1:${port}`;
+// Check before starting either app: a second launcher must not start another
+// run-location process that writes to the same SvelteKit generated directory.
+const available = await new Promise((resolve, reject) => {
+  const probe = createServer();
+  probe.once('error', error => error.code === 'EADDRINUSE' ? resolve(false) : reject(error));
+  probe.listen(port, '127.0.0.1', () => probe.close(() => resolve(true)));
+});
+if (!available) {
+  let existing;
+  try {
+    // Vite may still be warming its module graph just after binding the port.
+    const response = await fetch(`${origin}/__cbt_dev`, { signal: AbortSignal.timeout(5000) });
+    if (response.ok) existing = await response.json();
+  } catch { /* A different application may own the port. */ }
+  if (existing?.product === 'corridora-cbt-development' && existing.web === web) {
+    console.log(`CBT is already running at ${origin}/cbt. Use that server, or stop its original command before restarting.`);
+    process.exit(0);
+  }
+  console.error(`Port ${port} is already in use. Stop the existing server, or choose another port with npm run dev -- --port ${port === 65535 ? 5173 : port + 1}.`);
+  process.exit(1);
+}
 for (const directory of [web, dashboard]) {
   try { createRequire(join(directory, 'package.json')).resolve('vite'); }
   catch {
@@ -71,11 +93,11 @@ try {
   api.listen(0, '127.0.0.1');
   await once(api, 'listening');
   const apiOrigin = `https://127.0.0.1:${api.address().port}`;
-  const origin = `http://127.0.0.1:${port}`;
   const runPort = await freePort();
   const runOrigin = `http://127.0.0.1:${runPort}`;
   const base = '/cbt/locations/local';
   const common = {
+    CBT_DEV_WEB_ROOT: web,
     NODE_EXTRA_CA_CERTS: certificate, CORRIDORA_API_URL: apiOrigin,
     CORRIDORA_DASHBOARD_URL: origin, PUBLIC_PROD_DASH_URL: origin, PROD_DASH_URL: origin,
     TELESCOPE_LOCATION_PROXY_TOKEN: 'cbt_local_development_gateway_credential',

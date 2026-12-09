@@ -19,6 +19,11 @@ const server = await createServer({
     configureServer(vite) {
       vite.middlewares.use((request, response, next) => {
         const path = new URL(request.url, 'http://localhost').pathname;
+        if (dashboard && path === '/__cbt_dev') {
+          response.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+          response.end(JSON.stringify({ product: 'corridora-cbt-development', web: process.env.CBT_DEV_WEB_ROOT }));
+          return;
+        }
         if (!dashboard && request.method === 'POST' && [base + '/managed-api/runs', base + '/managed-api/batches'].includes(path)) {
           request.resume();
           response.writeHead(501, { 'content-type': 'application/json', 'cache-control': 'no-store' });
@@ -51,7 +56,12 @@ const server = await createServer({
     } } : {}),
   },
 });
-await server.listen();
+try { await server.listen(); }
+catch (error) {
+  console.error(error.message);
+  await server.close();
+  process.exit(1);
+}
 process.send?.({ type: 'ready' });
 process.on('message', async message => {
   if (message === 'close') { await server.close(); process.exit(0); }

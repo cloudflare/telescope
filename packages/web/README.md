@@ -29,6 +29,9 @@ npm run dev -w packages/web
 
 Set `CBT_DASHBOARD_PATH` to the dashboard directory if the checkout is elsewhere.
 `npm run dev -- --port 5180` selects another local port; `--open` opens the site.
+Starting it again reports the existing CBT server without launching duplicate
+apps. If a different app owns the port, the command reports that conflict before
+startup and gives the command for choosing another port.
 Node and OpenSSL are required. Both Vite servers and the fixture API listen only
 on loopback. The API uses a temporary local certificate trusted only by the dev
 processes. The dev host supplies a local developer identity, empty saved history,
