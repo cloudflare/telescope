@@ -10,7 +10,7 @@
   } = $props();
 </script>
 
-<Panel title="Run charge" {actions}>
+<Panel title="Run charge" {actions} subtitle={`When queued, the test reserves these units from the daily and monthly limits for ${workspaceName}, even if a step fails or is skipped.`}>
   {#if error}<p role="status">{error}</p>
   {:else}
     <dl class="charge-breakdown" aria-live="polite">
@@ -20,7 +20,6 @@
       <div><dt>Lighthouse audits</dt><dd>{(charge.audits ?? 0) * count}</dd></div>
       <div><dt>Total run units</dt><dd>{charge.total * count}</dd></div>
     </dl>
-    <p>When queued, the test reserves these units from the daily and monthly limits for {workspaceName}, even if a step fails or is skipped.</p>
   {/if}
 </Panel>
 

@@ -1369,6 +1369,7 @@ test("managed operator location requires an administrator and follows capture pu
         await throttlingTab.click();
         const referenceHeight = (await advanced.boundingBox()).height;
         const referenceBottom = (await charge.boundingBox()).y;
+        const referenceScroll = await page.evaluate(() => ({ x: scrollX, y: scrollY }));
         for (const tab of await tabs.locator('[role="tab"]:not(:disabled)').all()) {
           await tab.click();
           assert.ok(
@@ -1376,6 +1377,17 @@ test("managed operator location requires an administrator and follows capture pu
             `${await tab.textContent()} keeps the Throttling height at ${viewport.width}px`,
           );
           assert.ok(Math.abs((await charge.boundingBox()).y - referenceBottom) < 1);
+          const panel = page.locator(`[id="${await tab.getAttribute("aria-controls")}"]`);
+          assert.equal(await panel.locator(".form-field > small:not(.sr-only):not(.field-error)").count(), 0);
+          for (const help of await panel.getByRole("button", { name: /^About / }).all()) {
+            await help.focus();
+            const tooltip = page.getByRole("tooltip");
+            await tooltip.waitFor({ state: "visible" });
+            assert.ok((await tooltip.textContent()).trim().length > 0);
+            await help.press("Escape");
+            await tooltip.waitFor({ state: "hidden" });
+          }
+          await page.evaluate(({ x, y }) => scrollTo(x, y), referenceScroll);
         }
       }
       await page.setViewportSize(originalViewport);
@@ -1400,12 +1412,13 @@ test("managed operator location requires an administrator and follows capture pu
       assert.ok(await start.isEnabled());
       await throttling.getByRole("spinbutton", { name: "Height" }).fill("720");
       await throttling.getByRole("spinbutton", { name: "CPU slowdown" }).fill("2.5");
-      assert.equal(
-        await throttling
-          .getByText("1 uses normal CPU speed. 2 uses 1/2 normal CPU speed.", { exact: true })
-          .isVisible(),
-        true,
-      );
+      const cpuHelp = throttling.getByRole("button", { name: "About CPU slowdown", exact: true });
+      await cpuHelp.focus();
+      const cpuTooltip = page.getByRole("tooltip");
+      await cpuTooltip.waitFor({ state: "visible" });
+      assert.equal((await cpuTooltip.textContent()).trim(), "1 uses normal CPU speed. 2 uses 1/2 normal CPU speed.");
+      await cpuHelp.press("Escape");
+      await cpuTooltip.waitFor({ state: "hidden" });
       assert.deepEqual(await charge.locator("dd").allTextContents(), ["2", "2", "0", "0", "4"]);
       assert.equal(await scripting.isVisible(), false);
       await runsTab.click();

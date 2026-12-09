@@ -126,12 +126,11 @@
         <Panel title="Run a test on this server">
           {#if !browsers.length}<p role="alert">No installed browsers are available at this location.</p>{/if}
           <form onsubmit={run}>
-            <div class="fields"><TextField label="URL" type="text" bind:value={target} placeholder="http://127.0.0.1:8080/" required/>
+            <div class="fields"><TextField hintDisplay="tooltip" hint="The target and its assets are reached from this server." label="URL" type="text" bind:value={target} placeholder="http://127.0.0.1:8080/" required/>
               <TextField label="Test name" bind:value={name} placeholder="Optional name"/>
               <SelectField label="Browser" bind:value={browser} options={browsers} required disabled={busy || !browsers.length}/>
               <NumberField label="Timeout (seconds)" bind:value={timeout} min={1} max={600} required/>
             </div>
-            <p>The target and its assets are reached from this server.</p>
             <ButtonGroup label="Run local test" align="start"><button type="submit" data-tone="primary" disabled={busy || !browserAvailable}>{busy ? 'Queuing…' : 'Run test'}</button></ButtonGroup>
           </form>
         </Panel>

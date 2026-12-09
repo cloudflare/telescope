@@ -12,5 +12,5 @@
   const options = $derived([{ value: 'personal', label: 'Personal' }, ...workspaces.map(({ id, name }) => ({ value: id, label: name }))]);
 </script>
 
-<SelectField label="Workspace" value={workspace ?? 'personal'} {options} {disabled} {hint}
+<SelectField hintDisplay="tooltip" label="Workspace" value={workspace ?? 'personal'} {options} {disabled} {hint}
   onchange={value => onchange(value === 'personal' ? undefined : value)}/>

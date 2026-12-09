@@ -16,67 +16,65 @@
 
 <div class="capture-controls">
   {#if section === 'runs'}
-    <NumberField label="Filmstrip frame rate" bind:value={draft.frameRate} min={1} max={60} unit="FPS" required {disabled}/>
-    <CheckboxField label="Debug logging" bind:checked={draft.debug} {disabled} hint="Configuration credentials are excluded from debug logs."/>
+    <NumberField hintDisplay="tooltip" label="Filmstrip frame rate" bind:value={draft.frameRate} min={1} max={60} unit="FPS" required {disabled}/>
+    <CheckboxField hintDisplay="tooltip" label="Debug logging" bind:checked={draft.debug} {disabled} hint="Configuration credentials are excluded from debug logs."/>
   {:else if section === 'throttling'}
-    <SelectField label="Device" bind:value={draft.device} {disabled}
+    <SelectField hintDisplay="tooltip" label="Device" bind:value={draft.device} {disabled}
       options={[{ value: '', label: 'Browser default' }, ...devices.map(device => ({ value: device.name, label: `${device.name} · ${device.width} × ${device.height}` }))]}
       hint={illustrative ? 'Illustrative Playwright profiles. Emulation does not use a physical device.' : 'Installed Playwright profiles. Safari uses WebKit on Linux; emulation does not use a physical device.'}/>
-    <SelectField label="Browser Network profile" bind:value={draft.connectionType} {disabled}
+    <SelectField hintDisplay="tooltip" label="Browser Network profile" bind:value={draft.connectionType} {disabled}
       options={[{ value: '', label: 'No throttling' }, ...TELESCOPE_CONNECTIONS.map(value => ({ value, label: value.toUpperCase() }))]}
       hint="Chromium browser emulation. Host CPU and RAM budgets are managed by the location."/>
   {:else if section === 'requests'}
-    <CheckboxField label="Use HTTP authentication" bind:checked={draft.authEnabled} {disabled}/>
+    <CheckboxField hintDisplay="tooltip" label="Use HTTP authentication" bind:checked={draft.authEnabled} {disabled}/>
     {#if draft.authEnabled}<div class="fields">
-      <TextField label="HTTP username" bind:value={draft.username} {disabled} autocomplete="off"/>
-      <TextField label="HTTP password" type="password" bind:value={draft.password} {disabled} autocomplete="new-password" revealable/>
-      <TextField label="Authentication origin" bind:value={draft.authOrigin} {disabled} placeholder="Each target’s origin" hint="Leave blank to scope credentials to each bulk target’s origin."/>
+      <TextField hintDisplay="tooltip" label="HTTP username" bind:value={draft.username} {disabled} autocomplete="off"/>
+      <TextField hintDisplay="tooltip" label="HTTP password" type="password" bind:value={draft.password} {disabled} autocomplete="new-password" revealable/>
+      <TextField hintDisplay="tooltip" label="Authentication origin" bind:value={draft.authOrigin} {disabled} placeholder="Each target’s origin" hint="Leave blank to scope credentials to each bulk target’s origin."/>
     </div>{/if}
-    <TextAreaField label="Request headers (JSON)" bind:value={draft.headers} {disabled} placeholder={'{"Accept-Language":"en-US"}'} hint="Sent to the tested website. These are private settings."/>
-    <TextAreaField label="Cookies (JSON)" bind:value={draft.cookies} {disabled} placeholder={'[{"name":"preference","value":"compact"}]'} hint="Omitted cookie scope uses each target URL."/>
+    <TextAreaField hintDisplay="tooltip" label="Request headers (JSON)" bind:value={draft.headers} {disabled} placeholder={'{"Accept-Language":"en-US"}'} hint="Sent to the tested website. These are private settings."/>
+    <TextAreaField hintDisplay="tooltip" label="Cookies (JSON)" bind:value={draft.cookies} {disabled} placeholder={'[{"name":"preference","value":"compact"}]'} hint="Omitted cookie scope uses each target URL."/>
     <div class="fields">
-      <TextAreaField label="Blocked domains" bind:value={draft.blockDomains} {disabled} hint="Exact hostnames, separated by commas or new lines."/>
-      <TextAreaField label="Blocked URL substrings" bind:value={draft.block} {disabled} hint="Request URL substring matches, separated by commas or new lines."/>
+      <TextAreaField hintDisplay="tooltip" label="Blocked domains" bind:value={draft.blockDomains} {disabled} hint="Exact hostnames, separated by commas or new lines."/>
+      <TextAreaField hintDisplay="tooltip" label="Blocked URL substrings" bind:value={draft.block} {disabled} hint="Request URL substring matches, separated by commas or new lines."/>
     </div>
-    <TextAreaField label="Response delays (JSON)" bind:value={draft.delay} {disabled} placeholder={'{".css$":2000,".js$":5000}'} hint="Bounded regular expressions mapped to milliseconds, up to 30000. No regex groups or backreferences."/>
-    <SelectField label="Response delay method" bind:value={draft.delayUsing} {disabled} options={[{ value: 'continue', label: 'Continue · delay before request continues' }, { value: 'fulfill', label: 'Fulfill · delay delivering the fetched response' }]}/>
-    <TextAreaField label="Host overrides (JSON)" bind:value={draft.overrideHost} {disabled} placeholder={'{"www.example.com":"staging.example.org"}'} hint="Public DNS hostnames only. Managed address restrictions still apply."/>
+    <TextAreaField hintDisplay="tooltip" label="Response delays (JSON)" bind:value={draft.delay} {disabled} placeholder={'{".css$":2000,".js$":5000}'} hint="Bounded regular expressions mapped to milliseconds, up to 30000. No regex groups or backreferences."/>
+    <SelectField hintDisplay="tooltip" label="Response delay method" bind:value={draft.delayUsing} {disabled} options={[{ value: 'continue', label: 'Continue · delay before request continues' }, { value: 'fulfill', label: 'Fulfill · delay delivering the fetched response' }]}/>
+    <TextAreaField hintDisplay="tooltip" label="Host overrides (JSON)" bind:value={draft.overrideHost} {disabled} placeholder={'{"www.example.com":"staging.example.org"}'} hint="Public DNS hostnames only. Managed address restrictions still apply."/>
   {:else if section === 'browser'}
-    <CheckboxField label="Disable JavaScript" bind:checked={draft.disableJS} {disabled}/>
-    <TextField label="User Agent override" bind:value={draft.userAgent} {disabled} maxlength={2048}/>
-    <TextField label="Append to browser User Agent" bind:value={draft.agentExtra} {disabled} maxlength={2048} hint="Takes precedence over the override. Tokens: %TESTID%, %RUN%, %CACHED%, %VERSION%."/>
-    <TextAreaField label="Chrome flags" bind:value={draft.flags} {disabled} hint="Supported managed flags only, separated by commas or new lines: --disable-extensions, --disable-background-networking, --disable-renderer-backgrounding, --disable-background-timer-throttling, --disable-backgrounding-occluded-windows, --hide-scrollbars, --force-prefers-reduced-motion, --force-color-profile=srgb, --lang=en-US."/>
-    <TextAreaField label="Firefox preferences (JSON)" bind:value={draft.firefoxPrefs} {disabled} placeholder={'{"network.trr.mode":2}'} hint="Firefox only. Supported preferences cover TRR mode, tracking protection, disk/memory cache, accepted languages and color scheme."/>
+    <CheckboxField hintDisplay="tooltip" label="Disable JavaScript" bind:checked={draft.disableJS} {disabled}/>
+    <TextField hintDisplay="tooltip" label="User Agent override" bind:value={draft.userAgent} {disabled} maxlength={2048}/>
+    <TextField hintDisplay="tooltip" label="Append to browser User Agent" bind:value={draft.agentExtra} {disabled} maxlength={2048} hint="Takes precedence over the override. Tokens: %TESTID%, %RUN%, %CACHED%, %VERSION%."/>
+    <TextAreaField hintDisplay="tooltip" label="Chrome flags" bind:value={draft.flags} {disabled} hint="Supported managed flags only, separated by commas or new lines: --disable-extensions, --disable-background-networking, --disable-renderer-backgrounding, --disable-background-timer-throttling, --disable-backgrounding-occluded-windows, --hide-scrollbars, --force-prefers-reduced-motion, --force-color-profile=srgb, --lang=en-US."/>
+    <TextAreaField hintDisplay="tooltip" label="Firefox preferences (JSON)" bind:value={draft.firefoxPrefs} {disabled} placeholder={'{"network.trr.mode":2}'} hint="Firefox only. Supported preferences cover TRR mode, tracking protection, disk/memory cache, accepted languages and color scheme."/>
   {:else}
-    <Panel title="Variables" variant="nested">
-      <p>Script built-ins: <code>%URL%</code>, <code>%HOST%</code>, <code>%ORIGIN%</code>, <code>%TEST_ID%</code>. Use <code>%%</code> for a literal percent sign. Named parameters use <code>%name%</code>.</p>
+    <Panel title="Variables" variant="nested" subtitle="Script built-ins: %URL%, %HOST%, %ORIGIN%, %TEST_ID%. Use %% for a literal percent sign. Named parameters use %name%.">
       {#each draft.parameters as parameter, index}
         <div class="parameter">
-          <TextField label="Parameter name" bind:value={parameter.name} {disabled} maxlength={64}/>
-          <SelectField label="Parameter type" bind:value={parameter.type} {disabled} options={['string', 'number', 'boolean'].map(value => ({ value, label: value }))}/>
-          <TextField label="Parameter value" type={parameter.secret ? 'password' : 'text'} bind:value={parameter.value} {disabled} maxlength={1024} autocomplete="off"/>
-          <CheckboxField label="Secret value" bind:checked={parameter.secret} {disabled}/>
+          <TextField hintDisplay="tooltip" label="Parameter name" bind:value={parameter.name} {disabled} maxlength={64}/>
+          <SelectField hintDisplay="tooltip" label="Parameter type" bind:value={parameter.type} {disabled} options={['string', 'number', 'boolean'].map(value => ({ value, label: value }))}/>
+          <TextField hintDisplay="tooltip" label="Parameter value" type={parameter.secret ? 'password' : 'text'} bind:value={parameter.value} {disabled} maxlength={1024} autocomplete="off"/>
+          <CheckboxField hintDisplay="tooltip" label="Secret value" bind:checked={parameter.secret} {disabled}/>
           <ButtonGroup label="Parameter actions" align="start" compact><button type="button" {disabled} onclick={() => draft.parameters.splice(index, 1)}>Remove parameter</button></ButtonGroup>
         </div>
       {/each}
       <ButtonGroup label="Add a parameter" align="start" compact><button type="button" disabled={disabled || draft.parameters.length >= 25} onclick={() => draft.parameters.push({ name: '', type: 'string', value: '', secret: false })}>Add parameter</button></ButtonGroup>
     </Panel>
-    <Panel title="Custom metrics" variant="nested">
-      <CheckboxField label="Collect custom metrics" bind:checked={draft.metricsEnabled} {disabled}/>
+    <Panel title="Custom metrics" variant="nested" subtitle="Collected after native measurements. Metric code runs only in the test browser, with a two-second deadline and a 16 KiB output limit per metric. No extra run units. Outputs remain private.">
+      <CheckboxField hintDisplay="tooltip" label="Collect custom metrics" bind:checked={draft.metricsEnabled} {disabled}/>
       {#if draft.metricsEnabled}
-        <p>Collected after native measurements. Metric code runs only in the test browser, with a two-second deadline and a 16 KiB output limit per metric. No extra run units. Outputs remain private.</p>
         {#each draft.customMetrics as metric, index}
           <Panel title={`Metric ${index + 1}`} variant="nested">
             <div class="fields">
-              <TextField label="Metric ID" bind:value={metric.id} {disabled} required maxlength={64}/>
-              <TextField label="Metric name" bind:value={metric.name} {disabled} required maxlength={120}/>
-              <NumberField label="Definition revision" bind:value={metric.revision} min={1} max={1000000} required {disabled}/>
-              <SelectField label="Value type" bind:value={metric.type} {disabled} options={['number', 'boolean', 'string', 'json'].map(value => ({ value, label: value }))}/>
-              <TextField label="Unit" bind:value={metric.unit} {disabled} maxlength={32} placeholder="Optional"/>
-              <SelectField label="Collection" bind:value={metric.kind} {disabled} options={[{ value: 'user-timing', label: 'User Timing mark or measure' }, { value: 'page-value', label: 'Page property' }, { value: 'javascript', label: 'Browser JavaScript' }]}/>
-              <SelectField label="Metric scope" bind:value={metric.scope} {disabled} options={[{ value: 'view', label: 'End of each view' }, { value: 'step', label: 'Each journey step' }]}/>
+              <TextField hintDisplay="tooltip" label="Metric ID" bind:value={metric.id} {disabled} required maxlength={64}/>
+              <TextField hintDisplay="tooltip" label="Metric name" bind:value={metric.name} {disabled} required maxlength={120}/>
+              <NumberField hintDisplay="tooltip" label="Definition revision" bind:value={metric.revision} min={1} max={1000000} required {disabled}/>
+              <SelectField hintDisplay="tooltip" label="Value type" bind:value={metric.type} {disabled} options={['number', 'boolean', 'string', 'json'].map(value => ({ value, label: value }))}/>
+              <TextField hintDisplay="tooltip" label="Unit" bind:value={metric.unit} {disabled} maxlength={32} placeholder="Optional"/>
+              <SelectField hintDisplay="tooltip" label="Collection" bind:value={metric.kind} {disabled} options={[{ value: 'user-timing', label: 'User Timing mark or measure' }, { value: 'page-value', label: 'Page property' }, { value: 'javascript', label: 'Browser JavaScript' }]}/>
+              <SelectField hintDisplay="tooltip" label="Metric scope" bind:value={metric.scope} {disabled} options={[{ value: 'view', label: 'End of each view' }, { value: 'step', label: 'Each journey step' }]}/>
             </div>
-            <TextAreaField label={metric.kind === 'javascript' ? 'Browser JavaScript (return a value)' : metric.kind === 'user-timing' ? 'Timing entry name' : 'Page property path'} bind:value={metric.source} {disabled} required maxlength={8192}
+            <TextAreaField hintDisplay="tooltip" label={metric.kind === 'javascript' ? 'Browser JavaScript (return a value)' : metric.kind === 'user-timing' ? 'Timing entry name' : 'Page property path'} bind:value={metric.source} {disabled} required maxlength={8192}
               hint={metric.kind === 'javascript' ? 'Use parameters.name for typed parameters. Network work and WPT data objects are unavailable. Example: return document.querySelectorAll("img").length;' : ''}/>
             <ButtonGroup label="Metric actions" align="start" compact><button type="button" {disabled} onclick={() => draft.customMetrics.splice(index, 1)}>Remove metric</button></ButtonGroup>
           </Panel>
@@ -91,7 +89,6 @@
   .capture-controls, .parameter { display: grid; gap: var(--space-4); min-width: 0; }
   .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
   .parameter { border-block-end: 1px solid var(--line); padding-block: var(--space-3); }
-  p { color: var(--muted); overflow-wrap: anywhere; }
   button { justify-self: start; }
   @media (max-width: 650px) { .fields { grid-template-columns: 1fr; } }
 </style>

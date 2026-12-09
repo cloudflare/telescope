@@ -146,7 +146,7 @@
         </ExpandableOverlay>
       </ButtonGroup>
     </div>
-    <FormField id={textId} label="Script text" hint={textHint} error={textError}>
+    <FormField hintDisplay="tooltip" id={textId} label="Script text" hint={textHint} error={textError}>
       <textarea id={textId} class="script-text" value={scriptText} rows={5} spellcheck={false} {disabled}
         placeholder={'navigate /products\nclick #checkout\nwait .summary'}
         aria-invalid={!!textError || undefined} aria-describedby={`${textId}-hint${textError ? ` ${textId}-error` : ''}`}

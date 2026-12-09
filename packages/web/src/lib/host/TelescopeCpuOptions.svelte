@@ -10,7 +10,7 @@
 </script>
 
 {#if available}
-  <NumberField label="CPU slowdown" bind:value min={1} {max} step="any" unit="×" {disabled}
+  <NumberField hintDisplay="tooltip" label="CPU slowdown" bind:value min={1} {max} step="any" unit="×" {disabled}
     hint="1 uses normal CPU speed. 2 uses 1/2 normal CPU speed."/>
 {:else}
   <p>CPU slowdown is unavailable for this browser.</p>

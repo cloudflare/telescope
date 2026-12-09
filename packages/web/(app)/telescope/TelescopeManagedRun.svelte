@@ -10,6 +10,7 @@
   import StatusBadge from '@corridora/design-system/components/StatusBadge.svelte';
   import TextField from '@corridora/design-system/components/TextField.svelte';
   import TelescopeBulkOptions from '../../src/lib/host/TelescopeBulkOptions.svelte';
+  import Tooltip from '@corridora/design-system/components/Tooltip.svelte';
   import TelescopeCpuOptions from '../../src/lib/host/TelescopeCpuOptions.svelte';
   import TelescopeAdvancedSettings from '../../src/lib/host/TelescopeAdvancedSettings.svelte';
   import TelescopeRunChecks from '../../src/lib/host/TelescopeRunChecks.svelte';
@@ -341,12 +342,11 @@
           {#snippet throttling()}
             <div class="throttling-fields">
               <fieldset>
-                <legend>Viewport</legend>
+                <legend><span class="legend-help">Viewport <Tooltip content="Each dimension overrides the device profile or browser default independently." label="About Viewport"/></span></legend>
                 <div class="viewport-fields">
                   <NumberField label="Width" bind:value={width} min={1} max={TELESCOPE_MAX_VIEWPORT_DIMENSION} unit="px" disabled={busy}/>
                   <NumberField label="Height" bind:value={height} min={1} max={TELESCOPE_MAX_VIEWPORT_DIMENSION} unit="px" disabled={busy}/>
                 </div>
-                <p>Each dimension overrides the device profile or browser default independently.</p>
               </fieldset>
               <fieldset>
                 <legend>Emulation</legend>
@@ -430,7 +430,8 @@
   .url-fields { gap: var(--space-2); }
   p, ul { color: var(--muted); }
   .advanced-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
-  .viewport-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block-end: var(--space-2); }
+  .legend-help { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .viewport-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .throttling-fields p { margin: 0; }
   fieldset { min-width: 0; margin: 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); }
   .charge-note { margin-bottom: 0; }
