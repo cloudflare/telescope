@@ -83,6 +83,7 @@ class TestRunner {
   videoRecordingFile: string = '';
   browserInstance: BrowserContext | null = null;
   page: Page | null = null;
+  networkThrottled = false;
 
   constructor(options: LaunchOptions, browserConfig: BrowserConfigOptions) {
     this.options = options;
@@ -610,6 +611,7 @@ class TestRunner {
         down: networkTypes[networkType].down,
         rtt: networkTypes[networkType].rtt,
       });
+      this.networkThrottled = true;
       log('Throttling successfully started');
     } catch (error) {
       console.error('throttling error: ' + error);
@@ -618,6 +620,24 @@ class TestRunner {
     const end = performance.now();
     logTimer('Network Throttle', end, start);
     return;
+  }
+
+  /**
+   * Stop network throttling, if it was started. It changes the network settings
+   * of the host, so it must not outlive the test.
+   */
+  async stopNetworkThrottle(): Promise<void> {
+    if (!this.networkThrottled) {
+      return;
+    }
+    this.networkThrottled = false;
+
+    try {
+      await throttleStop();
+      log('Throttling successfully stopped');
+    } catch (error) {
+      console.error('throttling error: ' + error);
+    }
   }
 
   /**
@@ -716,15 +736,7 @@ class TestRunner {
    * Run any post processing on test results
    */
   async postProcess(): Promise<void> {
-    try {
-      // Only stop throttling if it was actually started
-      if (this.options.connectionType) {
-        await throttleStop();
-        log('Throttling successfully stopped');
-      }
-    } catch (error) {
-      console.error('throttling error: ' + error);
-    }
+    await this.stopNetworkThrottle();
     this.fillOutHar();
 
     // Get the directory of the current file for resolving relative paths
@@ -1043,10 +1055,11 @@ class TestRunner {
   }
 
   /**
-   * Cleans up after our test - closes browser and removes temp files
+   * Cleans up after our test - stops throttling, closes browser and removes temp files
    */
   async cleanup(): Promise<void> {
     log('Cleanup started');
+    await this.stopNetworkThrottle();
     // Close browser instance if it exists (prevents Jest open handles)
     if (this.browserInstance) {
       try {
