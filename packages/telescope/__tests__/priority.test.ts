@@ -1,4 +1,4 @@
-import { beforeAll, afterAll, describe, expect, test } from 'vitest';
+import { beforeAll, afterAll, describe, expect, test } from 'vite-plus/test';
 
 import { fixturesDir, withHAR, createStaticServer, listenServer, shutdownServer } from './testServer.ts';
 

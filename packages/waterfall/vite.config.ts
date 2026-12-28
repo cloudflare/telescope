@@ -1,7 +1,7 @@
-import { defineConfig, normalizePath } from 'vite';
+import { defineConfig, normalizePath } from 'vite-plus';
 import { resolve } from 'path';
 import { fileURLToPath } from 'url';
-import type { Plugin } from 'vite';
+import type { Plugin } from 'vite-plus';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const SRC = resolve(__dirname, 'src');

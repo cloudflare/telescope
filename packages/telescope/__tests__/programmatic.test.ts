@@ -1,5 +1,5 @@
 import { launchTest, Telescope } from '../src/index.js';
-import { describe, expect, test, it } from 'vitest';
+import { describe, expect, test, it } from 'vite-plus/test';
 import fs from 'fs';
 
 import { BrowserConfig } from '../src/browsers.js';

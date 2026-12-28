@@ -17,7 +17,7 @@
  */
 
 import { chromium, type Browser, type Page } from 'playwright';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test';
 import * as fs from 'fs';
 import * as path from 'path';
 

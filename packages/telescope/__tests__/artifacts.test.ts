@@ -1,5 +1,5 @@
 import { launchTest } from '../src/index.js';
-import { describe, test, beforeAll, afterEach, afterAll } from 'vitest';
+import { describe, test, beforeAll, afterEach, afterAll } from 'vite-plus/test';
 import { spawnSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';

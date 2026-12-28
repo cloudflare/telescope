@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import process from 'node:process';
 import { URL } from 'node:url';
 
-import { format } from 'prettier';
+import { format } from 'vite-plus/fmt';
 
 const require = createRequire(import.meta.url);
 const bcd = require('@mdn/browser-compat-data');
@@ -85,10 +85,14 @@ export const VALUE_KEYS: Readonly<Record<string, Readonly<Record<string, string>
 export const VALUE_ONLY_ATTRIBUTES = ${JSON.stringify(Object.keys(valueKeys).sort(compareStrings))} as const;
 `;
 
-const generated = await format(source, {
-  parser: 'typescript',
+const { code: generated, errors } = await format('baselineHtmlBcd.ts', source, {
+  printWidth: 80,
   singleQuote: true,
 });
+
+if (errors.length > 0) {
+  throw new Error(errors.map(error => error.message).join('\n'));
+}
 
 if (process.argv.includes('--check')) {
   const committed = await readFile(outputUrl, 'utf8');

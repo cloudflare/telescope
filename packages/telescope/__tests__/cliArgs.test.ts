@@ -1,5 +1,5 @@
 import { spawnSync } from 'child_process';
-import { describe, beforeAll, expect, it } from 'vitest';
+import { describe, beforeAll, expect, it } from 'vite-plus/test';
 
 import { retrieveConfig, cleanupTestDirectory } from './helpers.js';
 import { normalizeUrlScheme, isHttpUrl } from '../src/helpers.js';

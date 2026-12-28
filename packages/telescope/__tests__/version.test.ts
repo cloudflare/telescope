@@ -3,7 +3,7 @@ import { readFileSync } from 'fs';
 import path from 'path';
 import url from 'url';
 
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vite-plus/test';
 
 const currentDir = path.dirname(url.fileURLToPath(import.meta.url));
 const packageRoot = path.resolve(currentDir, '..');

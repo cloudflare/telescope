@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vite-plus/test';
 import type { MetricsJson } from '@/lib/types/metrics';
 import { getLcp, getCls } from '@/lib/utils/cwv';
 

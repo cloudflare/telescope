@@ -35,32 +35,33 @@ npm run dev            # tsc --watch
 ### Lint
 
 ```bash
-npm run lint           # eslint .
-npm run lint:fix       # eslint . --fix
-npm run prettier       # npx prettier --write .
+npm run lint           # vp lint (Oxlint; rules are in the root vite.config.ts)
+npm run lint:fix       # vp lint --fix
+npm run format         # vp fmt (Oxfmt)
+npm run format:check   # vp fmt --check
 ```
 
 ### Test
 
 ```bash
-npm test               # build + vitest run
+npm test               # build + vp test run
 npm run test:ci        # export CI=true; npm test
-npm run coverage       # vitest run --coverage
+npm run coverage       # vp test run --coverage
 ```
 
 **Run a single test file** (build first):
 
 ```bash
-npm run build && npx vitest run __tests__/cli.test.ts
+npm run build && npx vp test run __tests__/cli.test.ts
 ```
 
 **Run a single test by name:**
 
 ```bash
-npm run build && npx vitest run __tests__/cli.test.ts -t "generates a Har file"
+npm run build && npx vp test run __tests__/cli.test.ts -t "generates a Har file"
 ```
 
-**Important:** `maxWorkers: 1` is required — tests launch real browsers and cannot run in parallel. Tests that call `launchTest()` or spawn the CLI directly need explicit timeouts (60000–120000ms). See `vitest.config.ts` for configuration.
+**Important:** `maxWorkers: 1` is required — tests launch real browsers and cannot run in parallel. Tests that call `launchTest()` or spawn the CLI directly need explicit timeouts (60000–120000ms). See `vite.config.ts` for configuration.
 
 ---
 
@@ -87,7 +88,7 @@ import { log } from "./helpers";
 ### Imports
 
 - Use **named imports** as the default; use default imports only for packages that export a default (e.g., `playwright`, `path`, `ejs`)
-- Use **`import type { ... }`** for all type-only imports — enforced by ESLint (`@typescript-eslint/consistent-type-imports: error`)
+- Use **`import type { ... }`** for all type-only imports — enforced by Oxlint (`typescript/consistent-type-imports`)
 - No path aliases — use relative paths (`./types.js`, `../src/index.js`)
 - Group: external packages first, then internal relative imports
 
@@ -100,13 +101,14 @@ import type { LaunchOptions, TestResult } from "./types.js";
 import { log, generateTestID } from "./helpers.js";
 ```
 
-### Formatting (Prettier)
+### Formatting (Oxfmt)
 
 - **Single quotes** for strings
 - **2-space indentation**
 - **Trailing commas** everywhere (arrays, objects, function parameters)
 - **No parentheses** on single-argument arrow functions: `x => x * 2` not `(x) => x * 2`
-- EJS templates formatted via `prettier-plugin-ejs`
+- EJS templates are not formatted; Oxfmt does not support them
+- Options are in the root `vite.config.ts`
 
 ### Naming Conventions
 
@@ -127,7 +129,7 @@ import { log, generateTestID } from "./helpers.js";
 - Use **`interface`** for objects with multiple properties; **`type`** for unions, primitives, and derived types
 - Use `Record<K, V>` for maps, `Partial<T>` for optional shapes, `Pick<T, K>` for property subsets
 - Use utility types to derive rather than duplicate: `Exclude<ConnectionType, false>`, `Parameters<BrowserContext['addCookies']>[0][number]`
-- Avoid `any` — `@typescript-eslint/no-explicit-any: error` is enforced. Use `unknown` and narrow with `instanceof` or type guards
+- Avoid `any` — `typescript/no-explicit-any` is enforced. Use `unknown` and narrow with `instanceof` or type guards
 - Type assertion on caught errors: `(error as Error).message` (no `unknown`-based helper utility currently in use)
 - Augment `Window` in `src/types.ts` via `declare global { interface Window { ... } }`
 
@@ -213,7 +215,7 @@ export async function launchTest(options: LaunchOptions): Promise<TestResult> { 
 
 ## Testing Guidelines
 
-- **Framework**: Vitest v4 + @vitest/coverage-v8 (ESM mode)
+- **Framework**: Vitest v5 through Vite+ (`vp test`) + @vitest/coverage-v8 (ESM mode)
 - **Test files**: `__tests__/*.test.ts` only — helper utilities go in `__tests__/helpers.ts`
 - **Test style**: Integration tests that launch real browsers. Unit tests are rare.
 - Tests use `describe.each(browsers)` to run across the browser matrix
@@ -225,7 +227,7 @@ export async function launchTest(options: LaunchOptions): Promise<TestResult> { 
 ```typescript
 // Typical parameterized test
 import { launchTest } from "../src/index.js";
-import { describe, it, expect, beforeAll } from "vitest";
+import { describe, it, expect, beforeAll } from "vite-plus/test";
 
 import { BrowserConfig } from "../src/browsers.js";
 import type { SuccessfulTestResult } from "../src/types.js";

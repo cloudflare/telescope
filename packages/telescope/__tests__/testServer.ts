@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { expect } from 'vitest';
+import { expect } from 'vite-plus/test';
 
 import { cleanupTestDirectory, retrieveHAR, blockingSleep } from './helpers.js';
 import { launchTest } from '../src/index.js';

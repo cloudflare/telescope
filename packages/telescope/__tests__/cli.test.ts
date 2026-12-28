@@ -1,5 +1,5 @@
 import { spawnSync } from 'child_process';
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vite-plus/test';
 
 import {
   retrieveHAR,

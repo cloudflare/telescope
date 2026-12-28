@@ -4,7 +4,7 @@
  */
 
 import type { Browser, Page } from 'playwright';
-import { beforeAll, afterAll, describe, it, expect } from 'vitest';
+import { beforeAll, afterAll, describe, it, expect } from 'vite-plus/test';
 import { createServer, launchBrowser, openPage } from './helpers.js';
 
 let browser: Browser;

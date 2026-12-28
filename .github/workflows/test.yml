@@ -36,11 +36,13 @@ jobs:
             telescope:
               - 'package.json'
               - 'package-lock.json'
+              - 'vite.config.ts'
               - '.github/workflows/test.yml'
               - 'packages/telescope/**'
             waterfall:
               - 'package.json'
               - 'package-lock.json'
+              - 'vite.config.ts'
               - '.github/workflows/test.yml'
               - 'packages/waterfall/**'
 
@@ -124,6 +126,9 @@ jobs:
 
       - name: Build
         run: npm run build -w packages/waterfall
+
+      - name: Lint
+        run: npm run lint -w packages/waterfall
 
       - name: Run tests
         run: npm test -w packages/waterfall

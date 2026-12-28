@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vite-plus/test';
 import type { Unzipped } from 'fflate';
 
 import { normalizeAndFilterZipFiles } from '@/lib/utils/security';

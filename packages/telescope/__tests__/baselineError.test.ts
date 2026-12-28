@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { expect, test, vi } from 'vitest';
+import { expect, test, vi } from 'vite-plus/test';
 
 const { runBaselinePipelineMock } = vi.hoisted(() => ({
   runBaselinePipelineMock: vi.fn(),

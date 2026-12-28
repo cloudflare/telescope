@@ -14,7 +14,7 @@
  */
 
 import { chromium, type Browser, type Page } from 'playwright';
-import { beforeAll, afterAll, describe, it, expect } from 'vitest';
+import { beforeAll, afterAll, describe, it, expect } from 'vite-plus/test';
 
 import { createFixtureServer, type FixtureServer } from './fixture-server.js';
 import { bgColor, WHITE, DARK_PANEL, BRAND_SUBTLE } from './helpers.js';

@@ -1,5 +1,5 @@
 import { rmSync } from 'node:fs';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vite-plus/test';
 
 import { BrowserConfig } from '../src/browsers.js';
 import { DEFAULT_OPTIONS } from '../src/defaultOptions.js';
