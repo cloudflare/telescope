@@ -3,7 +3,7 @@
  * behaviour, localStorage persistence, and system-preference tracking.
  */
 
-import { type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { beforeAll, afterAll, describe, it, expect } from 'vitest';
 import { createServer, launchBrowser, openPage } from './helpers.js';
 

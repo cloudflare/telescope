@@ -462,7 +462,7 @@ export default function browserAgent(): void {
     options.command = process.argv.slice(2);
   }
 
-  (async () => {
+  void (async () => {
     const result = await launchTest(options);
     if (!result.success) {
       console.error('Test failed:', result.error);

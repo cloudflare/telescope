@@ -195,7 +195,7 @@ class BrowserConfig {
     const userPrefLines: string[] = [];
     for (const [key, value] of Object.entries(prefs)) {
       let prefline: string;
-      if (typeof value == 'boolean') {
+      if (typeof value === 'boolean') {
         prefline = `user_pref("${key}", ${value});\n`;
       } else {
         prefline = `user_pref("${key}", "${value}");\n`;
@@ -211,7 +211,7 @@ class BrowserConfig {
     if (!fs.existsSync(userDataDir)) {
       fs.mkdirSync(userDataDir);
     }
-    if (browserConfig.engine == 'firefox') {
+    if (browserConfig.engine === 'firefox') {
       //let's copy over our starter user.js
       // eventually, it'd be nice to avoid this but playwright doesn't
       // let you set firefox user pref on an persisted context

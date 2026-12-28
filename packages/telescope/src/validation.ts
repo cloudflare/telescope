@@ -1,4 +1,4 @@
-import { type ZodError, type ZodSchema, type ZodType } from 'zod';
+import type { ZodError, ZodSchema, ZodType } from 'zod';
 
 export function formatZodError(error: ZodError): string {
   return error.issues

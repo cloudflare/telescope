@@ -51,7 +51,7 @@ describe('Request HAR entries', () => {
             expect(entry._priority,
               'Deferred JavaScript file has a low priority')
               .toEqual('Low');
-          } else if (parts = isFirstImages.exec(uri)) { // eslint-disable-line no-cond-assign
+          } else if ((parts = isFirstImages.exec(uri))) {
             if (parts[1] !== '1' && parts[1].startsWith('1')) {
               expect(entry._initialPriority,
                 'Large above-the-fold image starts at Medium')
