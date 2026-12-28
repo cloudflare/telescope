@@ -14,7 +14,7 @@ import {
   type LaunchOptions,
   mimeTypes, // const Record
   type testServerConfig,
-  type SuccessfulTestResult
+  type SuccessfulTestResult,
 } from '../src/types.js';
 
 const projectRoot = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -57,9 +57,7 @@ export async function withHAR(
  * Creates a static-file HTTP server that serves the given files from
  * the specified fixtures directory. Call `listenServer()` to start it.
  */
-export function createStaticServer(
-  config: testServerConfig
-): Server {
+export function createStaticServer(config: testServerConfig): Server {
   return createServer(async (req, res) => {
     if (req.url.startsWith('/')) {
       let acceptEncoding = req.headers['accept-encoding'];
@@ -77,7 +75,7 @@ export function createStaticServer(
           if (config.compress && acceptEncoding.includes('gzip')) {
             res.writeHead(200, {
               'Content-Type': 'text/html',
-              'Content-Encoding': 'gzip'
+              'Content-Encoding': 'gzip',
             });
 
             const compressed = gzipSync(data, { level: config.compress });
@@ -103,11 +101,14 @@ export function createStaticServer(
         const ext = filePath.split('.').pop() ?? '';
         const contentType = mimeTypes[ext] ?? 'application/octet-stream';
 
-        if (config.compress && acceptEncoding.includes('gzip') &&
-          (ext === 'css' || ext === 'js')) {
+        if (
+          config.compress &&
+          acceptEncoding.includes('gzip') &&
+          (ext === 'css' || ext === 'js')
+        ) {
           res.writeHead(200, {
             'Content-Type': contentType,
-            'Content-Encoding': 'gzip'
+            'Content-Encoding': 'gzip',
           });
 
           const compressed = gzipSync(data, { level: config.compress });
@@ -120,7 +121,7 @@ export function createStaticServer(
         res.writeHead(404);
         res.end('Not found');
       }
-    } else{
+    } else {
       res.writeHead(404);
       res.end('Not found');
     }
@@ -136,4 +137,3 @@ export async function listenServer(srv: Server): Promise<string> {
 export async function shutdownServer(srv: Server): Promise<void> {
   await new Promise<void>(resolve => srv.close(() => resolve()));
 }
-

@@ -74,11 +74,11 @@ npm run build && npx vp test run __tests__/cli.test.ts -t "generates a Har file"
 
 ```typescript
 // Correct
-import { log } from "./helpers.js";
-import type { LaunchOptions } from "./types.js";
+import { log } from './helpers.js';
+import type { LaunchOptions } from './types.js';
 
 // Wrong — will fail to resolve
-import { log } from "./helpers";
+import { log } from './helpers';
 ```
 
 ---
@@ -93,12 +93,12 @@ import { log } from "./helpers";
 - Group: external packages first, then internal relative imports
 
 ```typescript
-import { Command, Option } from "commander";
-import playwright from "playwright";
+import { Command, Option } from 'commander';
+import playwright from 'playwright';
 
-import type { BrowserContext } from "playwright";
-import type { LaunchOptions, TestResult } from "./types.js";
-import { log, generateTestID } from "./helpers.js";
+import type { BrowserContext } from 'playwright';
+import type { LaunchOptions, TestResult } from './types.js';
+import { log, generateTestID } from './helpers.js';
 ```
 
 ### Formatting (Oxfmt)
@@ -155,8 +155,8 @@ The `Telescope` class in `src/index.ts` wraps `launchTest` for OOP-style usage:
 
 ```typescript
 const telescope = new Telescope({
-  url: "https://example.com",
-  browser: "chrome",
+  url: 'https://example.com',
+  browser: 'chrome',
 });
 const result = await telescope.run();
 ```
@@ -181,9 +181,9 @@ try {
 
 ```typescript
 try {
-  writeFileSync(path, JSON.stringify(data), "utf8");
+  writeFileSync(path, JSON.stringify(data), 'utf8');
 } catch (err) {
-  console.error("Error writing file: " + err);
+  console.error('Error writing file: ' + err);
 }
 ```
 
@@ -226,28 +226,28 @@ export async function launchTest(options: LaunchOptions): Promise<TestResult> { 
 
 ```typescript
 // Typical parameterized test
-import { launchTest } from "../src/index.js";
-import { describe, it, expect, beforeAll } from "vite-plus/test";
+import { launchTest } from '../src/index.js';
+import { describe, it, expect, beforeAll } from 'vite-plus/test';
 
-import { BrowserConfig } from "../src/browsers.js";
-import type { SuccessfulTestResult } from "../src/types.js";
-import { retrieveHAR } from "./helpers.js";
+import { BrowserConfig } from '../src/browsers.js';
+import type { SuccessfulTestResult } from '../src/types.js';
+import { retrieveHAR } from './helpers.js';
 
 const browsers = BrowserConfig.getBrowsers();
 
-describe.each(browsers)("Feature: %s", (browser) => {
+describe.each(browsers)('Feature: %s', browser => {
   let result: SuccessfulTestResult;
 
   beforeAll(async () => {
     const testResult = await launchTest({
-      url: "https://example.com",
+      url: 'https://example.com',
       browser,
     });
     if (!testResult.success) throw new Error(testResult.error);
     result = testResult;
   }, 120000); // always set explicit timeout for browser tests
 
-  it("produces a HAR file", () => {
+  it('produces a HAR file', () => {
     expect(retrieveHAR(result.testId)).toBeTruthy();
   });
 });

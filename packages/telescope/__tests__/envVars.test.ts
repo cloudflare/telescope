@@ -7,7 +7,14 @@
  * vi.resetModules() + dynamic import() achieves true module isolation.
  */
 
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vite-plus/test';
+import {
+  describe,
+  it,
+  expect,
+  beforeEach,
+  afterEach,
+  vi,
+} from 'vite-plus/test';
 import type { BrowserName } from '../src/types.js';
 
 // ---------------------------------------------------------------------------

@@ -48,7 +48,7 @@ export const DEFAULT_OPTIONS: DefaultOptions = {
 
 /**
  * Default viewport values to be provided to browsers
- * if width and height are not set by the user 
+ * if width and height are not set by the user
  */
 export const DEFAULT_BROWSER_WIDTH = 1366;
 export const DEFAULT_BROWSER_HEIGHT = 768;

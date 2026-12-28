@@ -5,7 +5,10 @@ import type {
   BrowserConfigEntry,
   LaunchOptions,
 } from './types.js';
-import { DEFAULT_BROWSER_HEIGHT, DEFAULT_BROWSER_WIDTH } from './defaultOptions.js';
+import {
+  DEFAULT_BROWSER_HEIGHT,
+  DEFAULT_BROWSER_WIDTH,
+} from './defaultOptions.js';
 
 const TRUTHY_VALUES = new Set(['true', '1', 'yes', 'on']);
 const FALSY_VALUES = new Set(['false', '0', 'no', 'off']);
@@ -101,7 +104,8 @@ class BrowserConfig {
       flags: true,
       args: [],
     },
-    chromium: { // AKA Google Chrome for Testing from Playwright CI image
+    chromium: {
+      // AKA Google Chrome for Testing from Playwright CI image
       engine: 'chromium',
       channel: 'chromium',
       headless,
@@ -275,9 +279,7 @@ class BrowserConfig {
 
     // resolve viewport dimensions: explicit user value > device value > fallback default
     const resolvedWidth =
-      options.width ??
-      options.device?.viewport.width
-      ?? DEFAULT_BROWSER_WIDTH;
+      options.width ?? options.device?.viewport.width ?? DEFAULT_BROWSER_WIDTH;
     const resolvedHeight =
       options.height ??
       options.device?.viewport.height ??
