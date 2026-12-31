@@ -23,10 +23,10 @@
     "telescope": "dist/src/cli.js"
   },
   "scripts": {
-    "build": "tsc && chmod +x dist/src/cli.js && cp -r src/templates dist/src/ && mkdir -p dist/processors/templates && cp -r processors/templates/* dist/processors/templates/",
+    "build": "tsc && chmod +x dist/src/cli.js && cp -r src/templates dist/src/ && mkdir -p dist/processors && cp -r processors/templates dist/processors/",
     "dev": "tsc --watch",
     "start": "node dist/src/cli.js",
-    "test": "npm run build && vp test run",
+    "test": "vp run build && vp test run",
     "test:ci": "export CI=true; npm test",
     "coverage": "vp test run --coverage",
     "clean": "rm -rf node_modules results dist",

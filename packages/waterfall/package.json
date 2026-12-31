@@ -47,7 +47,7 @@
     "check:fix": "vp check --fix",
     "format": "vp fmt",
     "format:check": "vp fmt --check",
-    "test": "vp test run",
+    "test": "vp run build && vp test run",
     "clean": "rm -rf dist dist-demo node_modules"
   },
   "devDependencies": {

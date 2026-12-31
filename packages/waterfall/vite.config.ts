@@ -113,4 +113,12 @@ export default defineConfig({
   // `dist-demo/`. Setting `publicDir` equal to `root` is supported; Vite
   // just excludes files listed as HTML entry inputs from the copy.
   publicDir: resolve(__dirname, 'public'),
+
+  test: {
+    // The tests are next to `public/`, not in it.
+    root: __dirname,
+    // Node environment — tests use Playwright as a library to drive a browser
+    environment: 'node',
+    include: ['__tests__/**/*.test.ts'],
+  },
 });

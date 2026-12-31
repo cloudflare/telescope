@@ -18,7 +18,7 @@
     "deploy:staging": "npm run build:staging && wrangler deploy --env staging",
     "generate": "prisma generate",
     "studio": "prisma studio",
-    "test": "vp test run",
+    "test": "vp run generate && vp test run",
     "test:ui": "playwright test -c playwright.config.ts"
   },
   "dependencies": {

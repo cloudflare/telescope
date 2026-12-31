@@ -32,9 +32,9 @@ Commands can be run from the repo root (targeting a specific workspace) or from 
 
 ```bash
 # All packages
-npm run build --workspaces
-npm run test --workspaces
-npm run check                    # format, lint and type checks for telescope and waterfall (build first)
+npm run build                    # telescope and waterfall, through the Vite+ task runner
+npm test                         # all packages, one after the other
+npm run check                    # build, then format, lint and type checks for telescope and waterfall
 npm run check:fix                # the same, and fix what can be fixed
 
 # Telescope package (shortcuts)

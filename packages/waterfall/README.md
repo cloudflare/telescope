@@ -213,7 +213,7 @@ npm run typecheck     # type-check without emitting
 npm run check         # format, lint and type checks (build first)
 npm run check:fix     # the same, and fix what can be fixed
 npm run format        # format only
-npm test              # run Vitest + Playwright tests
+npm test              # build, then run Vitest + Playwright tests
 ```
 
 `npm run build` produces two sets of artifacts in `dist/`:

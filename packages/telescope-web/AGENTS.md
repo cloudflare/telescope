@@ -57,7 +57,7 @@ npm run cf-typegen           # wrangler types
 ### Test
 
 ```bash
-npm test                     # vp test run
+npm test                     # generate, then vp test run
 ```
 
 ---
