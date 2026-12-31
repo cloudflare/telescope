@@ -20,23 +20,25 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+      - name: Setup Vite+ and Node.js
+        uses: voidzero-dev/setup-vp@4cbb64a53e7dfdd97c7d96a8ba859a70b38ed060 # v1.23.3
         with:
           node-version: "24"
-          cache: "npm"
+          run-install: false
+          cache: true
 
       - name: Install dependencies (skip postinstall)
-        run: npm ci --ignore-scripts
+        run: vp install --frozen-lockfile --ignore-scripts
 
       - name: Build telescope
-        run: npm run build -w packages/telescope
-
-      - name: Lint telescope
-        run: npm run lint -w packages/telescope
+        run: vp run @cloudflare/telescope#build
 
       - name: Build waterfall
-        run: npm run build -w packages/waterfall
+        run: vp run @cloudflare/waterfall#build
+
+      # `vp pack` does not report type errors, so check them before a release.
+      - name: Check formatting, lint and types
+        run: vp check
 
   release:
     name: Release
@@ -53,21 +55,21 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+      - name: Setup Vite+ and Node.js
+        uses: voidzero-dev/setup-vp@4cbb64a53e7dfdd97c7d96a8ba859a70b38ed060 # v1.23.3
         with:
           node-version: "24"
-          cache: "npm"
           registry-url: "https://registry.npmjs.org"
+          run-install: false
 
       - name: Install dependencies (skip postinstall)
-        run: npm ci --ignore-scripts
+        run: vp install --frozen-lockfile --ignore-scripts
 
       - name: Build telescope
-        run: npm run build -w packages/telescope
+        run: vp run @cloudflare/telescope#build
 
       - name: Build waterfall
-        run: npm run build -w packages/waterfall
+        run: vp run @cloudflare/waterfall#build
 
       # Compute the next versions that `changeset version` would produce for
       # each published package. Used to inject versions into the PR title and

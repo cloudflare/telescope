@@ -17,20 +17,19 @@ jobs:
       - name: checkout code
         uses: actions/checkout@v6
 
-      - name: setup Node.js
-        uses: actions/setup-node@v6
+      - name: setup Vite+ and Node.js
+        uses: voidzero-dev/setup-vp@4cbb64a53e7dfdd97c7d96a8ba859a70b38ed060 # v1.23.3
         with:
           node-version: "lts/krypton"
-          cache: "npm"
-          cache-dependency-path: "./package-lock.json"
+          run-install: false
 
       # Install from the repo root: this is an npm workspaces monorepo with a
-      # single lockfile at the root, so `npm ci` cannot run inside a package.
+      # single lockfile at the root, so the install cannot run inside a package.
       - name: install dependencies
-        run: npm ci
+        run: vp install --frozen-lockfile
 
       - name: build demo site
-        run: npm run build:demo -w packages/waterfall
+        run: vp run @cloudflare/waterfall#build:demo
 
       - name: deploy to cloudflare workers
         working-directory: ./packages/waterfall
