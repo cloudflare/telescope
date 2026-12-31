@@ -27,7 +27,7 @@ Commands below are run from `packages/telescope/`. To run from the repo root, us
 
 ```bash
 npm run build          # vp pack: compile and copy templates to dist/
-npm run dev            # tsc --watch
+npm run dev            # vp pack --watch
 ```
 
 **Tests require a build first.** Some tests invoke `node dist/src/cli.js` via `spawnSync`, so they test compiled output.
