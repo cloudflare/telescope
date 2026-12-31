@@ -32,7 +32,7 @@ Commands can be run from the repo root (targeting a specific workspace) or from 
 
 ```bash
 # All packages
-npm run build                    # telescope and waterfall, through the Vite+ task runner
+npm run build                    # telescope and waterfall, through the Vite+ task runner (cached)
 npm test                         # all packages, one after the other
 npm run check                    # build, then format, lint and type checks for telescope and waterfall
 npm run check:fix                # the same, and fix what can be fixed

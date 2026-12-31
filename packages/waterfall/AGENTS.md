@@ -111,7 +111,7 @@ build pipeline:
 - `src/index.ts` imports `./waterfall.css`, so bundler consumers automatically
   receive the styles (and `import '@cloudflare/waterfall/waterfall.css'` is the
   package-export equivalent).
-- The Vite library-mode build (`vite.lib.config.ts`) emits a copy at
+- `vp pack` (the `pack` block in `vite.config.ts`) emits a copy at
   `dist/waterfall.css` for drop-in consumers.
 
 All waterfall visual rules live here. Link it in `<head>` **before** the JS
@@ -260,21 +260,20 @@ waterfall/
 │   └── waterfall.css       Compiled stylesheet
 ├── dist-demo/              Demo build output (after `npm run build:demo`)
 ├── __tests__/              Test files
-├── vite.config.ts          Dev-server config (demo pages)
-├── vite.lib.config.ts      Library-mode build config (dist/waterfall.js+css)
+├── vite.config.ts          Dev server (demo pages), library build and tests
 └── scripts/
     └── gen-demo.js         Regenerates pre-rendered HTML in demo pages
 ```
 
 ### Build pipeline
 
-`npm run build` runs two steps:
+`npm run build` runs `vp pack`, which does two builds:
 
-1. `tsc` — emits per-module `.js` + `.d.ts` files under `dist/` for bundler
+1. One output file per source file — emits per-module `.js` + `.d.ts` files under `dist/` for bundler
    consumers (entry: `dist/index.js`).
-2. `vite build --config vite.lib.config.ts` — emits a self-contained
+2. The drop-in bundle — emits a self-contained
    `dist/waterfall.js` (+ `.map`) and `dist/waterfall.css` for drop-in
-   consumers. `emptyOutDir: false` preserves the tsc output.
+   consumers.
 
 `npm run dev` (and `npm start`) is preceded by `predev` / `prestart` hooks
 that automatically run `npm run build`, so `/waterfall/waterfall.js` is

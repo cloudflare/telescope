@@ -35,10 +35,10 @@
     "provenance": true
   },
   "scripts": {
-    "build": "tsc && vp build --config vite.lib.config.ts && chmod +x dist/cli.js",
+    "build": "vp pack",
     "build:demo": "npm run build && npm run gen-demo && vp build",
-    "predev": "npm run build",
-    "prestart": "npm run build",
+    "predev": "vp run --cache build",
+    "prestart": "vp run --cache build",
     "start": "vp dev",
     "dev": "vp dev",
     "typecheck": "tsc --noEmit",
@@ -47,7 +47,7 @@
     "check:fix": "vp check --fix",
     "format": "vp fmt",
     "format:check": "vp fmt --check",
-    "test": "vp run build && vp test run",
+    "test": "vp run --cache build && vp test run",
     "clean": "rm -rf dist dist-demo node_modules"
   },
   "devDependencies": {

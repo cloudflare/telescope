@@ -8,10 +8,10 @@
         "packages/*"
     ],
     "scripts": {
-        "build": "vp run -r build",
+        "build": "vp run --cache -r build",
         "test": "vp run -r --concurrency-limit 1 --no-bail test",
-        "check": "vp run -r build && vp check",
-        "check:fix": "vp run -r build && vp check --fix",
+        "check": "vp run --cache -r build && vp check",
+        "check:fix": "vp run --cache -r build && vp check --fix",
         "lint": "vp lint",
         "lint:fix": "vp lint --fix",
         "format": "vp fmt",

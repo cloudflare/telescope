@@ -26,7 +26,7 @@ Commands below are run from `packages/telescope/`. To run from the repo root, us
 ### Build
 
 ```bash
-npm run build          # tsc + copy templates to dist/
+npm run build          # vp pack: compile and copy templates to dist/
 npm run dev            # tsc --watch
 ```
 

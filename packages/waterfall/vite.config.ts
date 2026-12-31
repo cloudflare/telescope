@@ -114,6 +114,39 @@ export default defineConfig({
   // just excludes files listed as HTML entry inputs from the copy.
   publicDir: resolve(__dirname, 'public'),
 
+  pack: [
+    {
+      // One output file per source file, for bundler consumers.
+      cwd: __dirname,
+      entry: ['src/*.ts', '!src/*.d.ts'],
+      unbundle: true,
+      fixedExtension: false,
+      target: 'es2020',
+      sourcemap: true,
+      dts: { sourcemap: true },
+      // The bundle below writes the stylesheet that `index.js` imports.
+      deps: { neverBundle: [/\.css$/] },
+    },
+    {
+      // Self-contained `waterfall.js` and `waterfall.css`, for drop-in consumers.
+      cwd: __dirname,
+      entry: { waterfall: 'src/index.ts' },
+      platform: 'browser',
+      target: 'es2022',
+      sourcemap: true,
+      dts: false,
+      clean: false,
+      css: { fileName: 'waterfall.css', minify: true },
+      outputOptions: { comments: { jsdoc: false } },
+      // As in a Vite library build: short names, but keep the line breaks.
+      minify: {
+        compress: true,
+        mangle: true,
+        codegen: { removeWhitespace: false },
+      },
+    },
+  ],
+
   test: {
     // The tests are next to `public/`, not in it.
     root: __dirname,
