@@ -19,6 +19,8 @@ export default defineConfig({
       // `npm run gen-demo` writes chart HTML into these pages.
       'packages/waterfall/public/index.html',
       'packages/waterfall/public/interactive.html',
+      // `changeset version` writes code blocks that Oxfmt formats differently.
+      '**/CHANGELOG.md',
     ],
     overrides: [
       {
