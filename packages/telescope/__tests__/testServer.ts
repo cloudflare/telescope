@@ -59,8 +59,8 @@ export async function withHAR(
  */
 export function createStaticServer(config: testServerConfig): Server {
   return createServer(async (req, res) => {
-    if (req.url.startsWith('/')) {
-      let acceptEncoding = req.headers['accept-encoding'];
+    if (req.url?.startsWith('/')) {
+      let acceptEncoding = req.headers['accept-encoding'] ?? '';
 
       if (config.delay) {
         // Pause for delay milliseconds to simulate processing

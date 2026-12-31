@@ -30,7 +30,10 @@ export default defineConfig({
   lint: {
     extends: [cloudflare],
     env: cloudflare.env,
-    jsPlugins: ['./oxlint-plugin.js'],
+    jsPlugins: [
+      './oxlint-plugin.js',
+      { name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' },
+    ],
     ignorePatterns: [
       ...cloudflare.ignorePatterns,
       '**/dist/**',
@@ -41,9 +44,11 @@ export default defineConfig({
     ],
     options: {
       typeAware: true,
-      typeCheck: false, // The builds run `tsc`; the tests are not type checked.
+      typeCheck: true,
     },
     rules: {
+      'vite-plus/prefer-vite-plus-imports': 'error',
+
       // Carried over from the previous ESLint config.
       'eslint/no-unassigned-vars': 'error',
       'eslint/no-unused-vars': [

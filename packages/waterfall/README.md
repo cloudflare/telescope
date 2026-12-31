@@ -210,8 +210,9 @@ document.documentElement.setAttribute('data-theme', 'dark');
 npm install           # install dependencies
 npm run build         # tsc + Vite library build → dist/
 npm run typecheck     # type-check without emitting
-npm run lint          # run Oxlint (build first)
-npm run format        # run Oxfmt
+npm run check         # format, lint and type checks (build first)
+npm run check:fix     # the same, and fix what can be fixed
+npm run format        # format only
 npm test              # run Vitest + Playwright tests
 ```
 

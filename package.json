@@ -10,10 +10,11 @@
     "scripts": {
         "build": "npm run build --workspaces",
         "test": "npm run test --workspaces",
+        "check": "vp check",
+        "check:fix": "vp check --fix",
         "lint": "vp lint",
         "lint:fix": "vp lint --fix",
         "format": "vp fmt",
-        "format:check": "vp fmt --check",
         "changeset": "changeset",
         "version-packages": "changeset version && npm install --package-lock-only",
         "release": "changeset publish"

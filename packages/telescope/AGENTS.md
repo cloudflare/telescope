@@ -32,13 +32,13 @@ npm run dev            # tsc --watch
 
 **Tests require a build first.** Some tests invoke `node dist/src/cli.js` via `spawnSync`, so they test compiled output.
 
-### Lint
+### Check
 
 ```bash
-npm run lint           # vp lint (Oxlint; rules are in the root vite.config.ts)
-npm run lint:fix       # vp lint --fix
-npm run format         # vp fmt (Oxfmt)
-npm run format:check   # vp fmt --check
+npm run check          # vp check: format, lint and type checks (configured in the root vite.config.ts)
+npm run check:fix      # vp check --fix
+npm run lint           # vp lint (Oxlint) only
+npm run format         # vp fmt (Oxfmt) only
 ```
 
 ### Test

@@ -33,10 +33,11 @@
     "clean:results": "rm -rf results",
     "check:baseline-html-bcd": "node scripts/generateBaselineHtmlBcd.mjs --check",
     "generate:baseline-html-bcd": "node scripts/generateBaselineHtmlBcd.mjs",
+    "check": "vp check",
+    "check:fix": "vp check --fix",
     "lint": "vp lint",
     "lint:fix": "vp lint --fix",
     "format": "vp fmt",
-    "format:check": "vp fmt --check",
     "prepublishOnly": "npm run build",
     "postinstall": "npx playwright install"
   },

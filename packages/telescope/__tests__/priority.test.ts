@@ -8,6 +8,7 @@ import {
   shutdownServer,
 } from './testServer.ts';
 
+import type { Server } from 'node:http';
 import type { BrowserName, HarEntry } from '../src/types.js';
 
 const browsers: BrowserName[] = ['chromium'];

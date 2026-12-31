@@ -86,8 +86,8 @@ jobs:
       - name: Build TypeScript
         run: npm run build -w packages/telescope
 
-      - name: Lint
-        run: npm run lint -w packages/telescope
+      - name: Check formatting, lint and types
+        run: npm run check -w packages/telescope
 
       - name: Run tests
         run: npm test -w packages/telescope
@@ -129,8 +129,8 @@ jobs:
       - name: Build
         run: npm run build -w packages/waterfall
 
-      - name: Lint
-        run: npm run lint -w packages/waterfall
+      - name: Check formatting, lint and types
+        run: npm run check -w packages/waterfall
 
       - name: Run tests
         run: npm test -w packages/waterfall

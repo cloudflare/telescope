@@ -34,8 +34,8 @@ Commands can be run from the repo root (targeting a specific workspace) or from 
 # All packages
 npm run build --workspaces
 npm run test --workspaces
-npm run lint                     # telescope and waterfall
-npm run format                   # telescope and waterfall
+npm run check                    # format, lint and type checks for telescope and waterfall (build first)
+npm run check:fix                # the same, and fix what can be fixed
 
 # Telescope package (shortcuts)
 npm run test:telescope           # build + vp test run
@@ -45,7 +45,7 @@ npm run coverage:telescope       # vp test run --coverage
 # Specific package (explicit workspace flag)
 npm run build -w packages/telescope
 npm run test -w packages/telescope
-npm run lint -w packages/telescope
+npm run check -w packages/telescope
 
 npm run build -w packages/telescope-web
 npm run test -w packages/telescope-web

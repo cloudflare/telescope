@@ -52,6 +52,7 @@ function readBaselineFromDryRun(baselineArgs: string[]): boolean | undefined {
       testId = match[1].trim();
       return retrieveConfig(testId)?.options.baseline;
     }
+    return undefined;
   } finally {
     cleanupTestDirectory(testId);
   }
