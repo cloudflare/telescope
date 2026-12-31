@@ -64,12 +64,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+      - name: Setup Vite+ and Node.js
+        uses: voidzero-dev/setup-vp@4cbb64a53e7dfdd97c7d96a8ba859a70b38ed060 # v1.23.3
         with:
           node-version: "24"
-          cache: "npm"
-          cache-dependency-path: "./package-lock.json"
+          run-install: false
+          cache: true
 
       - name: Install xz-utils
         run: apt-get update && apt-get install -y xz-utils
@@ -78,19 +78,19 @@ jobs:
         uses: FedericoCarboni/setup-ffmpeg@v3.1
 
       # Install from the repo root: this is an npm workspaces monorepo with a
-      # single lockfile at the root, so `npm ci` cannot run inside a package.
+      # single lockfile at the root, so the install cannot run inside a package.
       - name: Install dependencies
         # don't install the browsers since we're using the pre-built container
-        run: npm ci --ignore-scripts
+        run: vp install --frozen-lockfile --ignore-scripts
 
       - name: Build TypeScript
-        run: npm run build -w packages/telescope
+        run: vp run --cache @cloudflare/telescope#build
 
       - name: Check formatting, lint and types
-        run: npm run check -w packages/telescope
+        run: vp run @cloudflare/telescope#check
 
       - name: Run tests
-        run: npm test -w packages/telescope
+        run: vp run @cloudflare/telescope#test
 
       # Diagnostic only: never fail the job here, or a missing results
       # directory masks the real failure from an earlier step.
@@ -113,24 +113,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+      - name: Setup Vite+ and Node.js
+        uses: voidzero-dev/setup-vp@4cbb64a53e7dfdd97c7d96a8ba859a70b38ed060 # v1.23.3
         with:
           node-version: "24"
-          cache: "npm"
-          cache-dependency-path: "./package-lock.json"
+          run-install: false
+          cache: true
 
       # Install from the repo root: this is an npm workspaces monorepo with a
-      # single lockfile at the root, so `npm ci` cannot run inside a package.
+      # single lockfile at the root, so the install cannot run inside a package.
       - name: Install dependencies
         # Don't run lifecycle scripts (the pre-built container already has browsers).
-        run: npm ci --ignore-scripts
+        run: vp install --frozen-lockfile --ignore-scripts
 
       - name: Build
-        run: npm run build -w packages/waterfall
+        run: vp run --cache @cloudflare/waterfall#build
 
       - name: Check formatting, lint and types
-        run: npm run check -w packages/waterfall
+        run: vp run @cloudflare/waterfall#check
 
       - name: Run tests
-        run: npm test -w packages/waterfall
+        run: vp run @cloudflare/waterfall#test
