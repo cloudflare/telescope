@@ -30,6 +30,7 @@ export default defineConfig({
   lint: {
     extends: [cloudflare],
     env: cloudflare.env,
+    jsPlugins: ['./oxlint-plugin.js'],
     ignorePatterns: [
       ...cloudflare.ignorePatterns,
       '**/dist/**',
@@ -113,6 +114,85 @@ export default defineConfig({
           'typescript/no-floating-promises': 'off',
           'typescript/no-require-imports': 'off',
         },
+      },
+      // Rules from the previous ESLint config that the preset turns off or relaxes.
+      {
+        files: ['**/*.ts'],
+        rules: {
+          'eslint/constructor-super': 'error',
+          'eslint/getter-return': 'error',
+          'eslint/no-class-assign': 'error',
+          'eslint/no-const-assign': 'error',
+          'eslint/no-dupe-class-members': 'error',
+          'eslint/no-dupe-keys': 'error',
+          'eslint/no-func-assign': 'error',
+          'eslint/no-import-assign': 'error',
+          'eslint/no-new-native-nonconstructor': 'error',
+          'eslint/no-obj-calls': 'error',
+          'eslint/no-redeclare': 'error',
+          'eslint/no-setter-return': 'error',
+          'eslint/no-this-before-super': 'error',
+          'eslint/no-unreachable': 'error',
+          'eslint/no-unsafe-negation': 'error',
+          'eslint/no-with': 'error',
+        },
+      },
+      {
+        files: ['packages/telescope/**/*.ts'],
+        rules: {
+          'eslint-core/getter-return': 'error',
+          'eslint-core/no-redeclare': 'error',
+          'typescript/no-explicit-any': 'error',
+        },
+      },
+      {
+        files: ['packages/telescope/**/*.{ts,js,mjs}'],
+        rules: {
+          'eslint/no-irregular-whitespace': [
+            'error',
+            { skipRegExps: false, skipTemplates: false },
+          ],
+          'eslint-core/for-direction': 'error',
+          'eslint-core/no-self-assign': 'error',
+          'eslint-core/no-useless-assignment': 'error',
+        },
+      },
+      {
+        files: ['packages/telescope/**/*.{js,mjs}'],
+        // Only the globals listed here are defined, so that `no-undef` stays strict.
+        env: { browser: false, node: false },
+        rules: {
+          'eslint/no-unused-vars': [
+            'error',
+            { args: 'after-used', caughtErrors: 'all', vars: 'all' },
+          ],
+          'eslint-core/no-dupe-args': 'error',
+          'eslint-core/no-octal': 'error',
+        },
+      },
+      {
+        files: ['packages/telescope/**/*.js'],
+        globals: {
+          Buffer: 'readonly',
+          URL: 'readonly',
+          URLSearchParams: 'readonly',
+          __dirname: 'readonly',
+          __filename: 'readonly',
+          clearInterval: 'readonly',
+          clearTimeout: 'readonly',
+          console: 'readonly',
+          exports: 'readonly',
+          module: 'readonly',
+          process: 'readonly',
+          require: 'readonly',
+          setInterval: 'readonly',
+          setTimeout: 'readonly',
+        },
+      },
+      {
+        // Loaded by a test page. Oxlint does not read its `global` comment.
+        files: ['packages/telescope/tests/priority/script.js'],
+        globals: { document: 'readonly' },
       },
     ],
   },

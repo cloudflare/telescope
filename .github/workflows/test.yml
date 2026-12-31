@@ -37,12 +37,14 @@ jobs:
               - 'package.json'
               - 'package-lock.json'
               - 'vite.config.ts'
+              - 'oxlint-plugin.js'
               - '.github/workflows/test.yml'
               - 'packages/telescope/**'
             waterfall:
               - 'package.json'
               - 'package-lock.json'
               - 'vite.config.ts'
+              - 'oxlint-plugin.js'
               - '.github/workflows/test.yml'
               - 'packages/waterfall/**'
 
