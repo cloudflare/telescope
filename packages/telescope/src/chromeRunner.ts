@@ -16,7 +16,7 @@ class ChromeRunner extends TestRunner {
     await client.send('Network.enable');
 
     // Just before request is sent
-    client.on('Network.requestWillBeSent', (params) => {
+    client.on('Network.requestWillBeSent', params => {
       const { requestId, request } = params;
 
       this.priorities[requestId as keyof PriorityInfo] = {
@@ -25,11 +25,12 @@ class ChromeRunner extends TestRunner {
     });
 
     // We want all the headers
-    client.on('Network.requestWillBeSentExtraInfo', (params) => {
+    client.on('Network.requestWillBeSentExtraInfo', params => {
       const { requestId, headers } = params;
 
-      const telescopeHeader = Object.entries(headers)
-        .filter(header => header[0].toLowerCase() === TELESCOPE_ID_HEADER)[0];
+      const telescopeHeader = Object.entries(headers).filter(
+        header => header[0].toLowerCase() === TELESCOPE_ID_HEADER,
+      )[0];
 
       if (telescopeHeader) {
         const telescopeId = telescopeHeader[1];
@@ -37,7 +38,7 @@ class ChromeRunner extends TestRunner {
       }
     });
 
-    client.on('Network.resourceChangedPriority', (params) => {
+    client.on('Network.resourceChangedPriority', params => {
       const { requestId, newPriority } = params;
 
       this.newPriorities[requestId] = newPriority;

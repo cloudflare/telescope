@@ -118,7 +118,7 @@ class TestRunner {
       const domain_rx = new RegExp(domains.join('|'));
 
       await page.route(domain_rx, async (route: Route) => {
-        route.abort();
+        await route.abort();
       });
     }
 
@@ -126,7 +126,7 @@ class TestRunner {
       const blocks_rx = new RegExp(this.options.block.join('|'));
 
       await page.route(blocks_rx, async (route: Route) => {
-        route.abort();
+        await route.abort();
       });
     }
 
@@ -627,7 +627,7 @@ class TestRunner {
     this.browserInstance = await this.createBrowser();
     this.page = await this.createPage(this.browserInstance);
     if (this.options.timeout && this.options.timeout > 0) {
-      await this.page.setDefaultNavigationTimeout(this.options.timeout);
+      this.page.setDefaultNavigationTimeout(this.options.timeout);
     }
     await this.throttleNetwork();
   }
@@ -661,7 +661,7 @@ class TestRunner {
             );
           });
         },
-        function (err) {
+        function (err: unknown) {
           console.error('Error generating filmstrip frames:', err);
           return [];
         },

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll } from 'vite-plus/test';
 import { exec } from 'node:child_process';
 import { promisify } from 'node:util';
 import { existsSync, rmSync, readFileSync } from 'node:fs';

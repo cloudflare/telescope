@@ -8,11 +8,13 @@
         "packages/*"
     ],
     "scripts": {
-        "build": "npm run build --workspaces",
-        "test": "npm run test --workspaces",
-        "lint": "npm run lint --workspaces",
-        "lint:fix": "npm run lint:fix --workspaces",
-        "prettier": "npm run prettier --workspaces",
+        "build": "vp run --cache -r build",
+        "test": "vp run -r --concurrency-limit 1 --no-bail test",
+        "check": "vp run --cache -r build && vp check",
+        "check:fix": "vp run --cache -r build && vp check --fix",
+        "lint": "vp lint",
+        "lint:fix": "vp lint --fix",
+        "format": "vp fmt",
         "changeset": "changeset",
         "version-packages": "changeset version && npm install --package-lock-only",
         "release": "changeset publish"
@@ -34,6 +36,12 @@
     },
     "devDependencies": {
         "@changesets/changelog-github": "^0.6.0",
-        "@changesets/cli": "^2.27.0"
+        "@changesets/cli": "^2.27.0",
+        "@cloudflare/oxlint-config": "0.4.0",
+        "eslint": "^10.17.0",
+        "vite-plus": "1.12.0"
+    },
+    "overrides": {
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000"
     }
 }

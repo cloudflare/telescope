@@ -21,7 +21,7 @@
  */
 
 import { chromium, type Browser, type Page } from 'playwright';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vite-plus/test';
 
 import { createFixtureServer, type FixtureServer } from './fixture-server.js';
 import type { Har, HarEntry } from '../dist/har.js';

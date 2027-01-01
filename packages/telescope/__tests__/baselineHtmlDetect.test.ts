@@ -1,5 +1,5 @@
 import playwright from 'playwright';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test } from 'vite-plus/test';
 
 import type { Browser, Page } from 'playwright';
 

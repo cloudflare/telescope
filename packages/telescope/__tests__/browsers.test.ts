@@ -1,6 +1,6 @@
 import { BrowserConfig } from '../src/browsers.js';
 import fs from 'fs';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vite-plus/test';
 import type { BrowserName } from '../src/types.js';
 
 const browsers = BrowserConfig.getBrowsers();

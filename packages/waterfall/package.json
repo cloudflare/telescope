@@ -35,25 +35,25 @@
     "provenance": true
   },
   "scripts": {
-    "build": "tsc && vite build --config vite.lib.config.ts && chmod +x dist/cli.js",
-    "build:demo": "npm run build && npm run gen-demo && vite build",
-    "predev": "npm run build",
-    "prestart": "npm run build",
-    "start": "vite",
-    "dev": "vite",
+    "build": "vp pack",
+    "build:demo": "npm run build && npm run gen-demo && vp build",
+    "predev": "vp run --cache build",
+    "prestart": "vp run --cache build",
+    "start": "vp dev",
+    "dev": "vp dev",
     "typecheck": "tsc --noEmit",
     "gen-demo": "node scripts/gen-demo.js",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "test": "vitest run",
+    "check": "vp check",
+    "check:fix": "vp check --fix",
+    "format": "vp fmt",
+    "format:check": "vp fmt --check",
+    "test": "vp run --cache build && vp test run",
     "clean": "rm -rf dist dist-demo node_modules"
   },
   "devDependencies": {
     "playwright": "^1.61.1",
-    "prettier": "^3.8.1",
     "typescript": "^5.4.0",
-    "vite": "^8.0.16",
-    "vitest": "^4.1.8"
+    "vite-plus": "1.12.0"
   },
   "keywords": [
     "waterfall",

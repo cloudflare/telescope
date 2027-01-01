@@ -5,7 +5,10 @@ import type {
   BrowserConfigEntry,
   LaunchOptions,
 } from './types.js';
-import { DEFAULT_BROWSER_HEIGHT, DEFAULT_BROWSER_WIDTH } from './defaultOptions.js';
+import {
+  DEFAULT_BROWSER_HEIGHT,
+  DEFAULT_BROWSER_WIDTH,
+} from './defaultOptions.js';
 
 const TRUTHY_VALUES = new Set(['true', '1', 'yes', 'on']);
 const FALSY_VALUES = new Set(['false', '0', 'no', 'off']);
@@ -101,7 +104,8 @@ class BrowserConfig {
       flags: true,
       args: [],
     },
-    chromium: { // AKA Google Chrome for Testing from Playwright CI image
+    chromium: {
+      // AKA Google Chrome for Testing from Playwright CI image
       engine: 'chromium',
       channel: 'chromium',
       headless,
@@ -195,7 +199,7 @@ class BrowserConfig {
     const userPrefLines: string[] = [];
     for (const [key, value] of Object.entries(prefs)) {
       let prefline: string;
-      if (typeof value == 'boolean') {
+      if (typeof value === 'boolean') {
         prefline = `user_pref("${key}", ${value});\n`;
       } else {
         prefline = `user_pref("${key}", "${value}");\n`;
@@ -211,7 +215,7 @@ class BrowserConfig {
     if (!fs.existsSync(userDataDir)) {
       fs.mkdirSync(userDataDir);
     }
-    if (browserConfig.engine == 'firefox') {
+    if (browserConfig.engine === 'firefox') {
       //let's copy over our starter user.js
       // eventually, it'd be nice to avoid this but playwright doesn't
       // let you set firefox user pref on an persisted context
@@ -275,9 +279,7 @@ class BrowserConfig {
 
     // resolve viewport dimensions: explicit user value > device value > fallback default
     const resolvedWidth =
-      options.width ??
-      options.device?.viewport.width
-      ?? DEFAULT_BROWSER_WIDTH;
+      options.width ?? options.device?.viewport.width ?? DEFAULT_BROWSER_WIDTH;
     const resolvedHeight =
       options.height ??
       options.device?.viewport.height ??

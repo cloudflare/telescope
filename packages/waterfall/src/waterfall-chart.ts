@@ -133,7 +133,7 @@ export class WaterfallChart extends HTMLElement {
       this._loadHarData(this._harData);
     } else if (this.hasAttribute('src')) {
       this._buildDOM();
-      this._fetchAndRender(this.getAttribute('src')!);
+      void this._fetchAndRender(this.getAttribute('src')!);
     } else if (this.querySelector('.wf-list')) {
       // Pre-rendered static HTML children detected — adopt and wire up
       this._adoptDOM();
@@ -156,7 +156,7 @@ export class WaterfallChart extends HTMLElement {
     if (name !== 'src' || old === null || !this.isConnected) return;
     this._teardownAndBuild();
     if (next) {
-      this._fetchAndRender(next);
+      void this._fetchAndRender(next);
     }
     // next === null means src was removed — _teardownAndBuild() already left
     // the element in a clean empty/loading state; nothing more to do.
@@ -177,7 +177,7 @@ export class WaterfallChart extends HTMLElement {
     } else {
       this._teardownAndBuild();
       const src = this.getAttribute('src');
-      if (src) this._fetchAndRender(src);
+      if (src) void this._fetchAndRender(src);
     }
   }
 

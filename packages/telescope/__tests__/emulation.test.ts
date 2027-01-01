@@ -4,7 +4,7 @@ import { launchTest } from '../src/index.js';
 import { BrowserConfig } from '../src/browsers.js';
 import { normalizeCLIConfig } from '../src/config.js';
 import type { LaunchOptions, BrowserConfigOptions } from '../src/types.js';
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vite-plus/test';
 
 const browsers = BrowserConfig.getBrowsers();
 const target_devices = [

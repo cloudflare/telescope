@@ -208,10 +208,12 @@ document.documentElement.setAttribute('data-theme', 'dark');
 
 ```bash
 npm install           # install dependencies
-npm run build         # tsc + Vite library build → dist/
+npm run build         # vp pack → dist/
 npm run typecheck     # type-check without emitting
-npm run format        # run Prettier
-npm test              # run Vitest + Playwright tests
+npm run check         # format, lint and type checks (build first)
+npm run check:fix     # the same, and fix what can be fixed
+npm run format        # format only
+npm test              # build, then run Vitest + Playwright tests
 ```
 
 `npm run build` produces two sets of artifacts in `dist/`:

@@ -4,11 +4,10 @@ import { createServer, type Server } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { beforeAll, afterAll, describe, expect, test } from 'vitest';
+import { beforeAll, afterAll, describe, expect, test } from 'vite-plus/test';
 
-import type { BrowserName } from '../src/types.js';
+import type { BrowserName, ResourceTiming } from '../src/types.js';
 import type { DelayMethod } from '../src/delay.js';
-import type { ResourceTiming } from '../src/types.js';
 import type { SuccessfulTestResult } from '../src/index.js';
 
 import { retrieveResources } from './helpers.js';

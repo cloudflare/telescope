@@ -469,7 +469,7 @@ export interface ResourceTiming {
  * Request priority information
  */
 export type PriorityObject = {
-  initialPriority: string,
+  initialPriority: string;
 };
 export interface PriorityInfo {
   [key: string]: PriorityObject;
@@ -933,9 +933,9 @@ export interface CustomDeviceDescriptor {
 // ============================================================================
 
 export interface testServerConfig {
-  fixturesDirPath: string,
-  delay?: number,
-  compress?: number
+  fixturesDirPath: string;
+  delay?: number;
+  compress?: number;
 }
 
 export const mimeTypes: Record<string, string> = {
@@ -950,5 +950,5 @@ export const mimeTypes: Record<string, string> = {
   png: 'image/png',
   svg: 'image/svg_xml',
   webp: 'image/webp',
-  woff2: 'font/woff2'
+  woff2: 'font/woff2',
 };

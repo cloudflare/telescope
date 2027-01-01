@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
 import { detectCSSFeatures } from '../src/baselineCssDetect.js';
 
@@ -166,10 +166,7 @@ describe('detectCSSFeatures', () => {
       detectKeys(
         ':root { --columns: 3; -webkit-box-align: center; display: var(--display); }',
       ),
-    ).toEqual([
-      'css.properties.custom-property',
-      'css.properties.display',
-    ]);
+    ).toEqual(['css.properties.custom-property', 'css.properties.display']);
   });
 
   it('reports a property value on the line where its value starts', () => {
@@ -185,7 +182,9 @@ describe('detectCSSFeatures', () => {
       '.first { display: grid; }\n.second { display: grid; }',
     );
 
-    expect(keys.filter(key => key === 'css.properties.display')).toHaveLength(2);
+    expect(keys.filter(key => key === 'css.properties.display')).toHaveLength(
+      2,
+    );
   });
 
   it('continues with other sources when one stylesheet contains malformed CSS', () => {

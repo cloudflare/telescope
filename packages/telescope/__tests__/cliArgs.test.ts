@@ -1,5 +1,5 @@
 import { spawnSync } from 'child_process';
-import { describe, beforeAll, expect, it } from 'vitest';
+import { describe, beforeAll, expect, it } from 'vite-plus/test';
 
 import { retrieveConfig, cleanupTestDirectory } from './helpers.js';
 import { normalizeUrlScheme, isHttpUrl } from '../src/helpers.js';
@@ -52,6 +52,7 @@ function readBaselineFromDryRun(baselineArgs: string[]): boolean | undefined {
       testId = match[1].trim();
       return retrieveConfig(testId)?.options.baseline;
     }
+    return undefined;
   } finally {
     cleanupTestDirectory(testId);
   }
